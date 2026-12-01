@@ -1,0 +1,56 @@
+# Copied from data/rig/metadata.txt (6 Nov 2026 session); the rig, units and conventions are unchanged. 1 Dec notes at the end.
+# Recording conditions of the rig runs in this folder (session of 6 Nov 2026). Lines starting with # are ignored.
+# Full record of the session: docs/rig_session_2026-11-06.md
+#
+# Units actually logged: the vendor encoder block already outputs metres and radians.
+cart_units = m
+# Not used with cart_units = m. Actual resolution: 0.078 m per 1024 counts (7.6172e-5 m).
+cart_counts_per_m = 13128.2
+# +1: the logged position grows when a positive command pushes the cart (verified on the rig; +x = towards the "Feedback" logo end)
+cart_sign = 1
+angle_units = rad
+# Not used with angle_units = rad. Actual resolution: 2048 counts per revolution.
+angle_counts_per_rev = 2048.0
+# The logged angle reads pi with the pendulum hanging still at model start: vendor convention, 0 = upright.
+angle_zero = upright
+# -1: the logged angle grows when the bob swings towards +x, the opposite of the repo's convention
+# (fitted cart-acceleration-to-angle gain -0.104 rad per m/s^2 on run4 and run5; the repo's plant gives +1/g).
+angle_sign = -1
+command_units = V
+# Manual (33-936S, p. 7): a command of +-2.5 V gives about +-20 N, i.e. about 8 N/V. The recordings agree:
+# 3.1-3.5 m/s^2 per V while moving, times the manual's M + m = 2.63 kg, gives 8.2-9.2 N/V.
+# (The repo's simulation and the original template assumed 2 N/V, i.e. 20 N at 10 V.)
+newtons_per_volt = 8.0
+# Manual (p. 3, 7): 1 m track, cart bounded to -0.5 ... +0.5 m. The limit switches sit a little inside the ends.
+# The largest recorded excursion is 0.294 m.
+track_half_length_m = 0.5
+# Measured on the three free swings (zero crossings, large-angle corrected): 5.478 +- 0.003 rad/s.
+# Sets the gravity scale of models D and E to omega^2 = 30.0 1/s^2 (the simulation default, 5, is for the simulated pendulum).
+pendulum_natural_frequency_rad_s = 5.478
+pendulum = Feedback 33-200 with two pendulum arms fixed to the same cart shaft (arm-fixing screws tight; user), so they turn together; a short length of rod continues above the pivot (user). Geometry and masses not recorded (measured natural frequency 5.478 rad/s, equivalent length 0.327 m)
+mass_step_pendulum = a small stapler taped at the bottom weight of the pendulum (user); not weighed. Natural frequency +0.17 %, as expected for a mass added at the bob; the step shows in the pendulum mass and the cart coupling instead
+notes = The vendor Feedback DAC block adds its own static-friction compensation (default 0.1 V each way; values on this rig not read) and clips at +-2.5 V; command_v is logged before it. Feedback 33-200/33-201, PCI-1711, MATLAB R2009a Real-Time Windows Target, 1 kHz ode1. Centring loop: Transfer Fcn (2.03 s + 1.5)/(0.02 s + 1) on (0 - x), i.e. Kp 1.5 V/m, Kd 2.0 V s/m, tau 0.02 s. command_v = total DAC command (excitation + loop). A_twotone 0.25 V (run4 trial 1), 0.35 V (run4 trials 2-3, run7); A_fading 0.40 V; A_heldout 0.70 V. Order: Connect, green Start, Run; red Stop before the model stops.
+#
+# ---- Session of 1 Dec 2026: clean repeats of the 30 Nov swing runs, and the live flag test
+# Same model and controller as data/rig_2026-11-30 (obsloop.mdl, obs_step.m with tanh_safe, guards and flag;
+# u = u_exc + 1.5 (0 - x) - 2.0 v_x + K_th w_th, no excitation in these runs; 10 logged columns, export_run_obs 1:10).
+# Every run was started with the pendulum hanging still (angle zero correct to within 0.4 deg), then lifted by hand
+# and released; the first second or so of each record is the hand lift, not free motion.
+#   run10_damp_k02_dirty_v2 / _obs_v2, run10_damp_k04_dirty_v2 / _obs_v2: swing damping, K_th 0.2 and 0.4, released
+#     from about 22-26 deg; "dirty" = both velocities from the dirty derivative, "obs" = both from the observer.
+#   run11_largeswing_trial2: K_th = 0, dirty derivative in the centring loop; held by hand near 164 deg from about
+#     1.4 to 3.7 s, then released (first free swing 123 deg).
+#   run12_flagtest: pendulum and cart at rest, obs_step's parameter input set to NaN for the whole 20 s:
+#     obs_flag = 2 in every sample, so the flag is really logged. Not a port-test file (Python runs valid parameters).
+# --compare on run10_damp_k02_dirty_v2 shows one sign tie at 24.858 s (the sliding term's sign at |e| = 2e-11 went
+# the other way live), followed by frozen_observer.py's compare; otherwise round-off.
+#   run13_vendor_asis: the vendor's PendStabPD exactly as supplied (no observer), logged from a copy obsbal.mdl that
+#     only adds a Mux into To Workspace simout. 4 columns: time_s, cart_pos [m], pend_angle [rad, the raw encoder
+#     angle: pi hanging at start, about 0 upright, decreasing when turned counter-clockwise], command_v [V, before
+#     the DAC's +-2.5 V clip]. Started hanging still, turned up counter-clockwise by hand, caught by the controller
+#     (enabled at 3.932 s, when the angle first fell to 0.2 rad; it stayed enabled to the end), balanced to 30 s;
+#     the final catch by hand came after the record ended.
+#     Vendor controller as read from the model: an Enabled subsystem, active while raw angle <= 0.2 rad, safety stop
+#     at |x| > 0.3 m; u = PID_th(0 - th) - PID_x(0 - x); PID_th P 25, I 0.1, D 1.8; PID_x P 3, I 0.3, D 4; each D
+#     path gain D -> du/dt -> 1e4/(s^2 + 70.7 s + 1e4) (omega_n 100 rad/s, zeta 0.35);
+#     u = -25 th - 0.1 int(th) - 1.8 th_dot_f + 3 x + 0.3 int(x) + 4 x_dot_f.
