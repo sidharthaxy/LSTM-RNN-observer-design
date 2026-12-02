@@ -24,7 +24,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from typing import Dict
+from typing import Any, Dict
 
 import numpy as np
 import pandas as pd
@@ -49,7 +49,7 @@ def plant_params() -> np.ndarray:
     return p
 
 
-def simulate(pp: np.ndarray, po: np.ndarray, source: str, k_th: float, u_exc, T: float, phi0_deg: float) -> Dict[str, float]:
+def simulate(pp: np.ndarray, po: np.ndarray, source: str, k_th: float, u_exc, T: float, phi0_deg: float) -> Dict[str, Any]:
     """One closed-loop run. source: 'dirty' or 'observer'. k_th in V per (rad/s, logged convention)."""
     N = int(T / DT)
     z = np.array([0.0, 0.0, np.pi + np.radians(phi0_deg), 0.0])   # [x, x_dot, theta, theta_dot], model convention

@@ -151,6 +151,17 @@ what the result means. In the plots, RMSE is a root-mean-square error (lower is 
 the mean-squared error divided by the variance of the truth: 1 means "no better than predicting
 the average", and 0.01 means the error is 1 % of the signal's variance.
 
+**A 1 ms lead in the velocity scores.** Each observer's update integrates one step, so the estimate
+it returns at sample <i>k</i> is the state at sample <i>k</i> + 1. Every observer score in this README
+compares it with sample <i>k</i>, a 1 ms lead; the dirty-derivative filters have no such lead.
+- **The aligned scores:** the reproducibility scripts below (`experiments/run_rig_noise_lag_tracking.py`,
+  `run_sim_position_tracking.py`, `run_rig_friction_tests.py`, `run_e_rig_options_sim.py`) score
+  every replay both ways, and write the aligned scores to `results/`.
+- **What alignment does:** it mostly favours the observers, E most consistently, so the published
+  velocity errors are slightly pessimistic.
+- **Where it matters most:** the rig's free swings, the fastest motion (E 10.2 → 8.8 mrad/s, D 13.0 →
+  8.7). Elsewhere it changes the errors by a few per cent at most, and the published figures are kept.
+
 ---
 
 ## simulation_instructions
@@ -337,7 +348,19 @@ python experiments/run_shared_benchmark.py --warm-only --workers 2
 
 # Redraw the figures from the saved CSVs, without simulating
 python experiments/run_shared_benchmark.py --plots-only
+
+# Position tracking (§11.2): y - x_hat and true - x_hat for A-E, the benchmark's settings, 5 seeds,
+# cold start; also prints the steady velocity RMSE as a check. About 15 min.
+# Writes results/sim_position_tracking/
+python experiments/run_sim_position_tracking.py
+
+# E with its rig settings on S1-S3 (§11.8): six variants, 5 seeds, velocity and held-out prediction.
+# About 30 min. Writes results/e_rig_options_sim/
+python experiments/run_e_rig_options_sim.py
 ```
+
+These two score each observer both against the sample it was returned at (this README's convention)
+and against the sample it estimates (the 1 ms lead, see "How to read the figures").
 
 Other options: `--workers N`, `--no-plots`.
 
@@ -383,10 +406,15 @@ python experiments/run_reference_accuracy.py
 
 # Velocity noise above 10 Hz and the chattering ratio against the rig's filter (§12.5.4), on all
 # 14 runs: dirty derivative (tau = 0.02 and 0.05 s) and A-E with the rig settings, seed 0. The same
-# replay also scores lag, bias and position tracking. Every observer is scored both against the
-# sample it was returned at (the README's convention) and against the sample it estimates (1 ms
-# later). About 10 min. Writes results/rig_noise_lag_tracking/
+# replay also scores lag, bias and position tracking (§12.5.4). Every observer is scored both against
+# the sample it was returned at (the README's convention) and against the sample it estimates (the
+# 1 ms lead, see "How to read the figures"). About 10 min. Writes results/rig_noise_lag_tracking/
 python experiments/run_rig_noise_lag_tracking.py
+
+# Friction on the rig (§12.5.4): E's friction residual against E, and the four LSTM-memory tests
+# (probe, error split, memory held, memory off in C's observer). About 20 min for all three parts;
+# --part residual | memory | memory-off runs one. Writes results/rig_friction/
+python experiments/run_rig_friction_tests.py
 
 # For a NEW recording folder only: write a metadata template into it, then edit it
 python experiments/run_rig_evaluation.py --template > data/<new folder>/metadata.txt
@@ -3520,9 +3548,8 @@ Pendulum angle, steady window, median over 5 seeds [mrad]:
 - **The cart behaves the same way.** The observers' estimates are 0.06–1.0 mm from the true
   position, against 0.135 mm of sensor noise.
 
-These figures come from a one-off replay of 13 Nov 2026 with the benchmark's settings, 5 seeds,
-cold start. Its velocity RMSE matches the table above to the digit. There is no command for it in
-the repo.
+These figures come from `python experiments/run_sim_position_tracking.py`, with the benchmark's
+settings, 5 seeds, cold start. Its velocity RMSE matches the table above to the digit.
 
 ### 11.3 Transient behaviour and recovery from the plant change
 
@@ -3904,8 +3931,7 @@ S1–S3 with them switched on, in the same harness, with the same 5 seeds, cold 
   force along the command, inertia leakage σ = 1 s<sup>−1</sup> and the inertia margin 0.02, and it switches
   change detection off.
 
-The plain-E rows reproduce §11.2 and §11.4 exactly. This was a one-off run on 7 Nov 2026 and has no
-command in the repo yet.
+The plain-E rows reproduce §11.2 and §11.4 exactly. Command: `python experiments/run_e_rig_options_sim.py`.
 
 **Steady-window θ̇ RMSE** [rad/s] and **start-up θ̇ RMSE** (0.1–5 s), median over 5 seeds:
 
@@ -4530,15 +4556,15 @@ half, median per run type [mrad]. One encoder step is 3.07 mrad:
 - **E's 5.8 mrad on the fading runs** matches its attenuated velocity there.
 - **The cart.** C and E track it to 0.2–0.3 mm on the driven runs, against 2–7 mm for A, B and D.
 
-Lag, bias and tracking on the rig come from a one-off replay of 13 Nov 2026 with the rig settings
-above, seed 0, on all 14 runs. There is no command for it in the repo.
+Lag, bias and tracking on the rig come from `python experiments/run_rig_noise_lag_tracking.py`,
+with the rig settings above, seed 0, on all 14 runs.
 
 **Friction on the rig: E's residual and the LSTM memories.** These are two claims the simulations
 could not test, because the simulated plant has only viscous friction (§10.4, §13.2). The
 recordings have real friction: the cart fit of §12.5.3, refitted on the two-tone and fading runs,
 gives Coulomb terms of 0.43 m/s² towards +x and 0.31 m/s² towards −x. So the cart's acceleration
-drops by 0.76 m/s² when its velocity crosses zero. Both tests below are one-off runs of 7 Nov 2026,
-with the rig settings above and seed 0. They have no command in the repo yet.
+drops by 0.76 m/s² when its velocity crosses zero. Both tests below use the rig settings above and
+seed 0, and come from `python experiments/run_rig_friction_tests.py`.
 
 *E's friction residual* (`residual=True`, §10.4), against E as above, on the ten identification
 runs. Pendulum-velocity error is over the second half of each run, median per run type [rad/s]:
@@ -5079,6 +5105,11 @@ each point is worked out in full.
 | `src/rig/rig_data.py` | Metadata template and parser (including the automatic-calibration `cal_` fields), run-type keywords, unit conversion, resampling to 1 kHz, zero-phase reference derivatives |
 | `experiments/run_rig_evaluation.py` | Sign checks, rest-run noise floor, dead-zone thresholds, velocity and prediction scoring, rehearsal data, summary figure; hand-tuned or calibrated settings (§12.5.5); `--out` results folder |
 | `experiments/run_cart_position_ablation.py` | A and C with and without the cart position in the network input: velocity, gain, lag and noise on S1–S3 and the rig, cross-run prediction, invariance to shifted or shuffled x, a position-dependent cart-force check, and the full rig evaluation (`--rig-eval`) (§11.5) |
+| `experiments/run_reference_accuracy.py` | Accuracy of the rig's velocity reference against a band-limited, re-quantized truth (§12.4) |
+| `experiments/run_rig_noise_lag_tracking.py` | Rig: noise above 10 Hz and chattering ratio against the rig's filter; lag, bias and position tracking (§12.5.4) |
+| `experiments/run_rig_friction_tests.py` | Rig: E's friction residual and the four LSTM-memory tests (§12.5.4) |
+| `experiments/run_sim_position_tracking.py`, `experiments/run_e_rig_options_sim.py` | Simulation: position tracking (§11.2); E with its rig settings on S1–S3 (§11.8) |
+| `experiments/analysis_common.py` | Shared definitions of those scripts: the filters, error split, lag, rig observer settings and the two timings (the 1 ms lead) |
 | `tests/test_rig_data.py` | 7 tests: unit and sign conventions round trip, file checks, accuracy of the reference velocity, detection of a flipped sign convention, rest-run and dead-zone statistics, a full replay scored end to end, the automatic-calibration block of metadata.txt |
 | `data/rig/metadata.txt` | Recording conditions of the 6 Nov 2026 session: units, signs, 8 N/V, measured pendulum frequency, pendulum and mass-step description |
 | `scripts/rig/rig_inputs.m`, `scripts/rig/export_run.m` | MATLAB: the input of every rig run, and the CSV export after each run (§12.2) |

@@ -72,8 +72,9 @@ def summary(df: pd.DataFrame) -> str:
         for ch, unit, sf in (("th", "mrad", 1e3), ("x", "mm", 1e3)):
             out.append(f"{'pendulum' if ch == 'th' else 'cart'} [{unit}]   y - x_hat: S1 S2 S3 | true - x_hat: S1 S2 S3")
             for mdl in MODELS:
-                a = [sf * med.loc[(mdl, s), f"{timing}: {ch} y - x_hat"] for s in sc]
-                b = [sf * med.loc[(mdl, s), f"{timing}: {ch} true - x_hat"] for s in sc]
+                ya, ta = med[f"{timing}: {ch} y - x_hat"].to_dict(), med[f"{timing}: {ch} true - x_hat"].to_dict()
+                a = [sf * float(ya[(mdl, s)]) for s in sc]
+                b = [sf * float(ta[(mdl, s)]) for s in sc]
                 out.append(f"  {mdl}  " + " ".join(f"{v:7.2f}" for v in a) + "  | " + " ".join(f"{v:7.2f}" for v in b))
             n = [sf * df[(df.model == 'E') & (df.scenario == s)][f"{ch} y - true"].median() for s in sc]
             out.append("  sensor noise y - true  " + " ".join(f"{v:7.3f}" for v in n))

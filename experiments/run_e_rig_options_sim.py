@@ -80,13 +80,14 @@ def job(args: Tuple[str, str, int]) -> List[Dict[str, Any]]:
             row[f"{timing}: th_dot RMSE {wname}"] = rms((e[:, 3] - data.velocities[:, 1])[m])
             row[f"{timing}: x_dot RMSE {wname}"] = rms((e[:, 1] - data.velocities[:, 0])[m])
     row["final gravity scale"] = float(getattr(obs, "gravity_scale_now", np.nan))
-    row["first re-set [s]"] = float(obs.gravity_scale_changes[0][0]) if getattr(obs, "gravity_scale_changes", []) else np.nan
+    changes = getattr(obs, "gravity_scale_changes", [])
+    row["first re-set [s]"] = float(changes[0][0]) if changes else np.nan
     row["seconds"] = time.time() - t0
     rows = [row]
     if blew is None:
         twin = make_twin(obs)
         for test in held_out_tests(data.params_final):
-            r = {"kind": "prediction", "scenario": scenario, "variant": variant, "seed": seed, "test": test.name}
+            r: Dict[str, Any] = {"kind": "prediction", "scenario": scenario, "variant": variant, "seed": seed, "test": test.name}
             try:
                 r.update(twin_metrics(twin, test))
             except (FloatingPointError, np.linalg.LinAlgError):

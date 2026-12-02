@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Tuple
 
 import matplotlib
 
@@ -155,7 +155,7 @@ def control_source(d: Dict[str, np.ndarray], K: float, exc) -> Dict[str, object]
     for j in range(nw):
         s = slice(j * win, (j + 1) * win)
         res = {cmb: rms(r[s] - (-2.0 * vx[cmb[0]][s] + K * w[cmb[1]][s])) for cmb in combos}
-        b = min(res, key=res.get)
+        b = min(res, key=lambda c: res[c])
         best.append(b)
         resid.append(res[b])
     # regime changes
@@ -183,12 +183,12 @@ def chatter(u: np.ndarray, m: np.ndarray) -> Tuple[float, float]:
     return 1e3 * rms(hp[m]), 1e3 * rms(du[m[1:]])
 
 
-def decay(t: np.ndarray, phi: np.ndarray, t0: float = 0.2) -> Dict[str, float]:
+def decay(t: np.ndarray, phi: np.ndarray, t0: float = 0.2) -> Dict[str, Any]:
     """Swing decay of phi [deg, about the hanging position]."""
     te, ve = extrema(t, phi)
     sel = te > t0
     te, A = te[sel], np.abs(ve[sel])
-    out = {"first peak [deg]": float(A[0]), "last peak [deg]": float(A[-1])}
+    out: Dict[str, Any] = {"first peak [deg]": float(A[0]), "last peak [deg]": float(A[-1])}
     above = np.flatnonzero(A >= 5.0)
     t5 = float(te[above[-1] + 1]) if above.size and above[-1] + 1 < len(A) else np.nan   # from then on < 5 deg
     out["time to < 5 deg [s]"] = t5
@@ -251,7 +251,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     pd.set_option("display.width", 250)
     port, zero, vel, ctrl, centring, damping = [], [], [], [], [], []
-    store = {}
+    store: Dict[str, Dict[str, Any]] = {}
 
     for name, (K, exc, kind) in RUNS.items():
         d = load(name)

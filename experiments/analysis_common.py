@@ -20,8 +20,8 @@ from scipy.signal import butter, filtfilt
 
 FS = 1000.0
 DT = 1.0 / FS
-B_HI = butter(4, 10.0, btype="high", fs=FS)      # 4th-order Butterworth, 10 Hz, run with filtfilt
-B_LO = butter(4, 10.0, btype="low", fs=FS)
+HI_B, HI_A = butter(4, 10.0, btype="high", fs=FS)   # 4th-order Butterworth, 10 Hz, run with filtfilt
+LO_B, LO_A = butter(4, 10.0, btype="low", fs=FS)
 MAXLAG = 200                                     # samples (ms) searched for the cross-correlation peak
 TIMINGS = ("as published", "aligned")
 
@@ -71,7 +71,7 @@ def error_split(est: np.ndarray, ref: np.ndarray, mask: np.ndarray) -> Dict[str,
     ok = np.isfinite(e_all)
     lo = np.full_like(e_all, np.nan)
     idx = np.flatnonzero(ok)
-    lo[idx] = filtfilt(*B_LO, e_all[idx])
+    lo[idx] = filtfilt(LO_B, LO_A, e_all[idx])
     m = mask & ok
     e, low = e_all[m], lo[m]
     return {"total": rms(e), "<10Hz": rms(low), ">10Hz": rms(e - low), "mean": float(np.mean(e)),

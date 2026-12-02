@@ -86,9 +86,10 @@ def catch_state(path: Path) -> dict:
     obs = FrozenObserver(load_p(), delay=True)
     for k in range(k0):
         obs.step(np.array([x[k], 2 * np.pi - th[k]]), N_PER_V * u[k])
+    q, qd = np.array(obs.q, dtype=float), np.array(obs.qd, dtype=float)
     return {"z": np.array([x[k0], v[k0], -th[k0], -w[k0]]),            # [x, x_dot, phi_m, phi_m_dot], phi_m = -theta_vendor
-            "obs": (obs.q.copy(), obs.qd.copy(), obs.pf.copy(), obs.nu.copy(), obs.u_prev),
-            "err": (float((2 * np.pi - obs.q[1]) - th[k0]), float(-obs.qd[1] - w[k0]))}
+            "obs": (q, qd, np.array(obs.pf, dtype=float), np.array(obs.nu, dtype=float), float(obs.u_prev)),
+            "err": (float((2 * np.pi - q[1]) - th[k0]), float(-qd[1] - w[k0]))}
 
 
 def sim_catch(pp, z0, obs_state, d_src: str, T: float = 20.0, n_per_v: float = N_PER_V, simple_init: tuple | None = None):
@@ -99,7 +100,8 @@ def sim_catch(pp, z0, obs_state, d_src: str, T: float = 20.0, n_per_v: float = N
     z = np.asarray(z0, dtype=float).copy()
     obs = FrozenObserver(load_p(), delay=True)
     if simple_init is None:
-        obs.q, obs.qd, obs.pf, obs.nu, obs.u_prev = (np.copy(v) if isinstance(v, np.ndarray) else v for v in obs_state)
+        q0, qd0, pf0, nu0, u0 = obs_state
+        obs.q, obs.qd, obs.pf, obs.nu, obs.u_prev = np.copy(q0), np.copy(qd0), np.copy(pf0), np.copy(nu0), float(u0)
     else:
         obs.q = np.array([np.round(z[0] / X_Q) * X_Q, 2 * np.pi + z[2] - simple_init[0]])
         obs.qd = np.array([z[1], z[3] - simple_init[1]])
@@ -107,6 +109,7 @@ def sim_catch(pp, z0, obs_state, d_src: str, T: float = 20.0, n_per_v: float = N
     fth, fx = V.DFilter(V.KD_TH), V.DFilter(V.KD_X)
     i_th = i_x = 0.0
     xs, ths, us = np.zeros(N), np.zeros(N), np.zeros(N)
+    u_prev = 0.0
 
     def f(zz, uN):
         acc = accel(pp, zz[[0, 2]], zz[[1, 3]], uN)

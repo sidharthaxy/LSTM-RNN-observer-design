@@ -96,12 +96,12 @@ def residual_job(args: Tuple[str, str]) -> List[Dict[str, Any]]:
     t0 = time.time()
     meta, runs, d = _load(run_name)
     orig = bm.HybridObserverConfig
-    if variant == "E + residual":
-        bm.HybridObserverConfig = functools.partial(orig, residual=True, velocity_scale=bm.normalization(d).vel_scale)
+    if variant == "E + residual":            # make_observer builds E's config: switch the residual on in it
+        setattr(bm, "HybridObserverConfig", functools.partial(orig, residual=True, velocity_scale=bm.normalization(d).vel_scale))
     try:
         obs = rig_observer("E", d, meta)
     finally:
-        bm.HybridObserverConfig = orig
+        setattr(bm, "HybridObserverConfig", orig)
     st = {"Fx2": 0.0, "Fth2": 0.0, "P": 0.0, "n": 0}
 
     def stats(o):
@@ -125,7 +125,7 @@ def residual_job(args: Tuple[str, str]) -> List[Dict[str, Any]]:
     if blew is None and not is_mass_step(run_name):
         twin = make_twin(obs)
         for test in (r for r in runs if r.role == "test"):
-            r = {"kind": "prediction", "run": run_name, "type": run_type(run_name), "variant": variant, "test": test.name}
+            r: Dict[str, Any] = {"kind": "prediction", "run": run_name, "type": run_type(run_name), "variant": variant, "test": test.name}
             try:
                 r.update(twin_metrics(twin, as_dataset(test)))
             except (FloatingPointError, np.linalg.LinAlgError):
@@ -250,6 +250,8 @@ def hold_memory(obs, t_hold: float):
     base = obs.__class__
 
     class Held(base):  # type: ignore[misc, valid-type]
+        _held: Any = None                    # (c_hat, h_hat) held from t_hold on; set by the caller
+
         def _euler_step(self, y, u, dt):
             super()._euler_step(y, u, dt)
             if self.t >= t_hold:

@@ -123,7 +123,8 @@ class DFilter:
     """The vendor controller's derivative path (gain 1): du/dt -> 1e4/(s^2 + 70.7 s + 1e4), ode1 at 1 ms."""
 
     def __init__(self) -> None:
-        self.prev, self.s = None, np.zeros(2)
+        self.s = np.zeros(2)
+        self.prev: float | None = None
 
     def step(self, e: float) -> float:
         d = 0.0 if self.prev is None else (e - self.prev) / DT
@@ -154,9 +155,10 @@ def train(model: str) -> Tuple[str, bytes, Dict[str, Any]]:
                         inertia_margin=0.02, change_detection=False,
                         coupling_from_pendulum=True, learn_gravity_scale=True, calibration=cal)
     obs.reset(np.array([d.meas[0, 0], 0.0, d.meas[0, 1], 0.0]))
+    est = np.zeros(4)
     for k in range(len(d.t)):
         est = obs.update(d.meas[k], d.u[k], DT)
-    info = {"model": model, "finite after training": bool(np.all(np.isfinite(est)))}
+    info: Dict[str, Any] = {"model": model, "finite after training": bool(np.all(np.isfinite(est)))}
     if isinstance(obs, PIICLObserver):
         info.update({k: v for k, v in obs.physical_parameters().items() if k in PHYS_KEYS})
     return model, pickle.dumps(obs), info
@@ -282,7 +284,8 @@ def replay(args: Tuple[str, str, str, bytes]) -> Dict[str, Any]:
             break
         est[k] = e
         if k >= k_on and (k - k_on) % 20 == 0:
-            drift = float(np.linalg.norm(obs.theta - theta_on) / max(np.linalg.norm(theta_on), 1e-12))
+            assert theta_on is not None
+            drift = float(np.linalg.norm(obs.theta - theta_on)) / max(float(np.linalg.norm(theta_on)), 1e-12)
             b = bound_ratio(obs)
             max_bound = max(max_bound, b)
             trace.append((float(t[k] - t[k_on]), drift, b))
@@ -318,7 +321,7 @@ def replay(args: Tuple[str, str, str, bytes]) -> Dict[str, Any]:
     row["drift at end (rel.)"] = trace[-1][1] if trace else np.nan
     row["max drift (rel.)"] = max(tr[1] for tr in trace) if trace else np.nan
     row["max bound ratio"] = max_bound
-    row["bound hit"] = bool(max_bound >= 0.99)
+    row["bound hit"] = max_bound >= 0.99
     row["nonneg params at 0, start -> end"] = f"{zeros_on} -> {nonneg_at_zero(obs)}" if isinstance(obs, PIICLObserver) else ""
     if gates:
         opened = [g for g in gates if g["open"]]
@@ -344,7 +347,7 @@ def vendor_reference_rows(runs: List[str]) -> List[Dict[str, Any]]:
         f_w, f_x = DFilter(), DFilter()
         w = np.array([f_w.step(v) for v in D["meas"][:, 1]])
         v = np.array([f_x.step(v) for v in D["meas"][:, 0]])
-        row = {"model": "vendor filtered derivative", "run": run, "mode": "-"}
+        row: Dict[str, Any] = {"model": "vendor filtered derivative", "run": run, "mode": "-"}
         for wl, m in D["windows"].items():
             row[f"th_dot RMSE [mrad/s], {wl}"] = 1e3 * float(np.sqrt(np.mean((w - D["ref"][:, 1])[m] ** 2)))
             row[f"x_dot RMSE [mm/s], {wl}"] = 1e3 * float(np.sqrt(np.mean((v - D["ref"][:, 0])[m] ** 2)))

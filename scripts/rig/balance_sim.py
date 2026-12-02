@@ -81,6 +81,7 @@ def simulate(pp, po, K, source: str, T: float = 20.0, phi0: float = 0.10):
             zx += DT * (xm - zx) / 0.02
             za += DT * (thm - za) / 0.02
         else:
+            assert obs is not None
             est = obs.step(np.array([xm, thm]), N_PER_V * u_prev)
             vx, vth = est[1], est[3]
         u = float(np.clip(-(K @ np.array([xm, vx, thm, vth])), -2.5, 2.5))

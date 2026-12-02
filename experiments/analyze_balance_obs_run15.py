@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any, Dict
 
 import matplotlib
 
@@ -51,9 +52,9 @@ def rms(v: np.ndarray) -> float:
     return float(np.sqrt(np.mean(v ** 2)))
 
 
-def load(path: Path) -> dict:
+def load(path: Path) -> Dict[str, Any]:
     a = np.loadtxt(path, delimiter=",", skiprows=1)
-    d = {"a": a, "t": a[:, 0], "x": a[:, 1], "th": a[:, 2], "u": a[:, 3]}
+    d: Dict[str, Any] = {"a": a, "t": a[:, 0], "x": a[:, 1], "th": a[:, 2], "u": a[:, 3]}
     if a.shape[1] >= 10:
         d.update({"est": a[:, 4:8], "c8": a[:, 8], "c9": a[:, 9]})
     d["k0"] = int(np.flatnonzero(d["th"] <= 0.2)[0])

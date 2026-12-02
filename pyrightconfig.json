@@ -2,7 +2,7 @@
     "executionEnvironments": [
         {
             "root": ".",
-            "extraPaths": ["."]
+            "extraPaths": [".", "experiments", "scripts/rig"]
         }
     ],
     "reportMissingImports": true,

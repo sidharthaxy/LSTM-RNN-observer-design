@@ -288,8 +288,8 @@ def rig_eval_summary(vel: pd.DataFrame, pred: pd.DataFrame) -> str:
         for t in types:
             per_seed = v[v.type == t].groupby("seed")[col].median() * 1e3
             cells.append(ms(per_seed, "{:.1f}"))
-        worst = v.loc[v[col].idxmax()]
-        cells.append(f"{1e3 * worst[col]:.0f} ({worst.run}, seed {int(worst.seed)})")
+        worst = v.loc[v[col].idxmax()].to_dict()
+        cells.append(f"{1e3 * worst[col]:.0f} ({worst['run']}, seed {int(worst['seed'])})")
         out.append(f"| {LABEL[mdl]} | " + " | ".join(cells) + " |")
     out += ["", "Held-out prediction of the four held-out recordings, 0.5 s θ NMSE (1 = no better than the mean):",
             "for each seed, the median over the training runs of that type and the four tests; then mean [min–max].", "",

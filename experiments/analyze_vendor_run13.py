@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any, Dict, List, Tuple
 
 import matplotlib
 
@@ -60,7 +61,8 @@ class DFilter:
     state before the Euler update."""
 
     def __init__(self, gain: float) -> None:
-        self.g, self.prev, self.s = gain, None, np.zeros(2)
+        self.g, self.s = gain, np.zeros(2)
+        self.prev: float | None = None
 
     def step(self, e: float) -> float:
         d = 0.0 if self.prev is None else self.g * (e - self.prev) / DT
@@ -85,7 +87,7 @@ def vendor_terms(x: np.ndarray, th: np.ndarray, k0: int, kp_x: float) -> dict:
     i_th = KI_TH * DT * np.concatenate([[0.0], np.cumsum(e_th)[:-1]])
     i_x = KI_X * DT * np.concatenate([[0.0], np.cumsum(e_x)[:-1]])
     terms = {"P_th": KP_TH * e_th, "I_th": i_th, "D_th": d_th, "P_x": -kp_x * e_x, "I_x": -i_x, "D_x": -d_x}
-    terms["u"] = sum(terms.values())
+    terms["u"] = np.sum(list(terms.values()), axis=0)
     return terms
 
 
@@ -239,7 +241,7 @@ def main() -> None:
                     if src == "vendor" and elab != "observer (u as logged)":
                         continue
                     lab = elab if src == "observer" else "vendor filtered derivative"
-                    row = {"window": wl, "signal": sig, "source": lab}
+                    row: Dict[str, Any] = {"window": wl, "signal": sig, "source": lab}
                     row.update({k: (1e3 * v if k not in ("lag [ms]", "gain") else v) for k, v in cw[src].items()})
                     if src == "observer":
                         row.update({"RMS diff to vendor": 1e3 * cw["observer - vendor"]["RMS diff"],
@@ -294,8 +296,8 @@ def main() -> None:
     print(f"   catch state from the log: angle {th[k0]:.3f} rad, rate {w_catch:.2f} rad/s; observer rate error at enable {w_err_at_enable:.2f} rad/s")
     err_enable = (float(est_clip[k0, 2] - th[k0]), w_err_at_enable)
     print(f"   observer error at enable (replay): angle {err_enable[0]:.3f} rad, rate {err_enable[1]:.3f} rad/s")
-    base = dict(T=30.0, phi0=float(th[k0]), w0=w_catch, kp_x=kp_x)
-    cases = [
+    base: Dict[str, Any] = dict(T=30.0, phi0=float(th[k0]), w0=w_catch, kp_x=kp_x)
+    cases: List[Tuple[str, Dict[str, Any]]] = [
         ("vendor, both D paths (as supplied)", dict(th_src="vendor", x_src="vendor")),
         ("observer in angle D from the catch, observer converged", dict(th_src="observer", x_src="vendor")),
         ("observer in angle D from the catch, with the rig's error at enable", dict(th_src="observer", x_src="vendor", obs_err=err_enable)),

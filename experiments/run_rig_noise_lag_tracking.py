@@ -44,7 +44,7 @@ from scipy.signal import filtfilt
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments"))
-from analysis_common import B_HI, TIMINGS, dirty, error_split, replay, rig_observer, rms, run_type, timed  # noqa: E402
+from analysis_common import HI_A, HI_B, TIMINGS, dirty, error_split, replay, rig_observer, rms, run_type, timed  # noqa: E402
 from src.rig.rig_data import as_dataset, load_folder  # noqa: E402
 
 DATA = ROOT / "data" / "rig"
@@ -78,7 +78,7 @@ def job(args: Tuple[str, str]) -> Dict[str, Any]:
                 row[f"{p}{ch} {k}"] = v
             ok = from_01 & np.isfinite(vel[:, j])
             e = vel[ok, j]
-            row[f"{p}{ch} noise >10Hz"] = float(np.std(filtfilt(*B_HI, e)))
+            row[f"{p}{ch} noise >10Hz"] = float(np.std(filtfilt(HI_B, HI_A, e)))
             row[f"{p}{ch} chatter ratio"] = float(np.abs(np.diff(e)).sum() / np.abs(np.diff(d.velocities[ok, j])).sum())
             if pos is not None:
                 row[f"{p}{ch} tracking y-xhat"] = rms((d.meas[:, j] - pos[:, j])[half])
@@ -116,7 +116,7 @@ def summary(df: pd.DataFrame) -> str:
     for r in runs:                       # the reference itself above 10 Hz, second half (no replay needed)
         if r.role in ("train", "test"):
             d = as_dataset(r)
-            ref_hf.setdefault(run_type(r.name), []).append(float(np.std(filtfilt(*B_HI, d.velocities[:, 1])[d.t >= 0.5 * d.t[-1]])))
+            ref_hf.setdefault(run_type(r.name), []).append(float(np.std(filtfilt(HI_B, HI_A, d.velocities[:, 1])[d.t >= 0.5 * d.t[-1]])))
     med = {k: 1e3 * float(np.median(v)) for k, v in ref_hf.items()}
     out.append("   zero-phase reference above 10 Hz, second half, median per run type [mrad/s]: "
                + ", ".join(f"{k} {v:.2f}" for k, v in sorted(med.items())))
