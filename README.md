@@ -133,6 +133,7 @@ history (§14.3).
   - [12.3 Running the evaluation](#123-running-the-evaluation)
   - [12.4 What is reported, and what it can show](#124-what-is-reported-and-what-it-can-show)
   - [12.5 Results of the 6 Nov 2026 session](#125-results-of-the-6-nov-2026-session)
+  - [12.6 The observer in the rig's loops (26 Nov – 2 Dec 2026)](#126-the-observer-in-the-rigs-loops-26-nov--2-dec-2026)
 - [13. Literature review and result cross-verification](#13-literature-review-and-result-cross-verification)
   - [13.1 Theory: points that need care](#131-theory-points-that-need-care)
   - [13.2 Published claims, checked against our results](#132-published-claims-checked-against-our-results)
@@ -366,6 +367,15 @@ python scripts/rig/characterise_rig.py --calibrate run2_freeswing_trial2 run4_tw
 python experiments/run_cart_position_ablation.py
 python experiments/run_cart_position_ablation.py --rig-eval
 
+# The closed-loop and balancing sessions of 26 Nov - 2 Dec 2026 (§12.6; RIG_GUIDE.md §5 lists all of them)
+python scripts/rig/frozen_observer.py --compare data/rig_2026-12-02/run15_balance_obs.csv   # live vs Python
+python experiments/analyze_rig_2026_11_30.py        # hanging closed loop, 30 Nov
+python experiments/analyze_rig_2026_12_01.py        # clean damping and large-swing repeats, flag test, 1 Dec
+python experiments/analyze_vendor_run13.py          # the vendor balancing controller rebuilt from its log
+python experiments/analyze_balance_obs_run15.py     # balancing with the observer switched in (Figure 31)
+python experiments/analyze_balance_obs_run16.py     # the catch on the observer, and its simulation (Figure 32)
+python experiments/run_online_vs_frozen.py          # online vs frozen learning, all models (Figure 33), about 5 min
+
 # For a NEW recording folder only: write a metadata template into it, then edit it
 python experiments/run_rig_evaluation.py --template > data/<new folder>/metadata.txt
 
@@ -418,8 +428,8 @@ interfaced through an **Advantech PCI-1711 DAQ card**. The rig recorded in the l
 (dirty derivatives, high-gain observers) amplifies the encoder noise into high-frequency
 chattering, which degrades closed-loop stabilization and wears the actuator. On recordings from the
 real rig, the rig's own dirty-derivative filter is 10–40 times noisier than the observers here
-(§12.5.4). The effect on a balancing loop has not been measured: every recording was made with the
-pendulum hanging.
+(§12.5.4). In the rig's own balancing controller, the frozen E observer's velocity made the
+pendulum's wobble 30–40 % smaller and the command chatter 10 times lower (§12.6).
 
 This project develops **continuous-time neural adaptive observers** whose weight-adaptation laws
 come from a **Lyapunov stability analysis**. They are not trained offline by backpropagation
@@ -473,6 +483,15 @@ the same seeds and metrics.
   and C and E track the swinging and driven runs without measurable lag. When the pendulum barely
   moves (the second half of the fading runs, about ±1°), the observers read its speed 25–40 % low
   and late, and a slower dirty derivative is more accurate than all of them (§12.5.4).
+- **In the rig's loops, the frozen E works as a drop-in velocity source (§12.6).**
+  - **On the lab PC:** frozen at the parameters it learned from one recording, it ran at 1 kHz,
+    matching its offline version to 10<sup>−7</sup>.
+  - **Hanging loops:** in the centring loop its pendulum-rate error was 3× lower and lag-free. The
+    command was 6–23× quieter, with slightly weaker swing damping.
+  - **Balancing:** in the vendor's upright controller it cut the wobble by 30–40 %, the cart motion
+    2.6× and the chatter 10×. It also caught the pendulum on its own, with less margin to motor-gain
+    errors than the vendor's derivative.
+  - **Online learning:** learning online after deployment did not help on these data.
 
 ---
 
@@ -3942,8 +3961,10 @@ input, and they are causal, so a replayed recording gives the estimates they wou
 live. No balancing controller is needed: the pendulum hangs, and a weak cart-centring loop keeps the
 cart on the track (§12.2).
 
-One session was recorded on 6 Nov 2026: 16 runs, all in `data/rig/`. Its full record, including
-the problems met in the lab, is Appendix A of [RIG_GUIDE.md](RIG_GUIDE.md); the results are in §12.5. The rig
+The identification session of 6 Nov 2026 gave 16 runs, all in `data/rig/`. Its full record,
+including the problems met in the lab, is Appendix A of [RIG_GUIDE.md](RIG_GUIDE.md); the results are
+in §12.5. Four later sessions (26 Nov – 2 Dec 2026) ran the frozen E observer live inside the rig's
+loops, up to upright balancing: §12.6, with the step-by-step account in RIG_GUIDE.md. The rig
 in the lab is the Feedback digital pendulum **33-200 (mechanical unit) with the 33-201 controller**.
 These are most likely the units the 33-936S manual itself describes: it calls them the "Digital
 Pendulum mechanical unit" and the "Digital Pendulum Controller". The manual's parameter table, which
@@ -4739,6 +4760,165 @@ error, second half, median per run type [rad/s], and held-out 0.5 s θ NMSE by t
   loss for E, with a small gain for D, and with B's known margin trade-off.
 
 
+### 12.6 The observer in the rig's loops (26 Nov – 2 Dec 2026)
+
+After the 6 Nov recordings, the frozen Approach-E observer was run **live on the lab PC** and put
+**inside the rig's control loops**. The step-by-step account of the four lab sessions is
+[RIG_GUIDE.md](RIG_GUIDE.md): models, procedures, every command and every incident. This section
+gives the results.
+
+#### 12.6.1 The frozen observer on the lab PC
+
+- **Why frozen.** E's online learning cannot run under MATLAB R2009a's Real-Time Windows Target.
+  Its observer equations, however, can, with the 17 model parameters E learned on
+  `run4_twotone_trial2`.
+- **The rigid-pendulum form.** The parameters are exported in this form (m<sub>12</sub> = ml cos θ),
+  identical to the learned model at the hanging position. As learned, the coupling was almost zero
+  upright, and balancing failed in simulation.
+- **The port.** `scripts/rig/obs_step.m` (an Embedded MATLAB function, 1 kHz, forward Euler) matches
+  the Python observer to 10<sup>−12</sup>.
+- **Live checks.** On the rig, every logged run reproduces the Python observer to within
+  10<sup>−7</sup> (`frozen_observer.py --compare`).
+- **One fault, now guarded.** The first live run (26 Nov) output NaN after 62 samples. The version
+  since then has input and parameter guards, its own tanh, a rollback of non-finite steps and a fault
+  flag. It ran more than 700,000 samples without a single flag. A live test with NaN parameters
+  confirmed that the flag is really logged.
+
+#### 12.6.2 Hanging pendulum: centring loop and swing damping
+
+- **Controller:** u = u<sub>exc</sub> − 1.5 <i>x</i> − 2.0 <i>v<sub>x</sub></i> + <i>K</i><sub>θ</sub> <i>w</i><sub>θ</sub>.
+- **The two velocity sources:** the rig's dirty derivative s/(0.02 s + 1), or the observer, chosen
+  by a switch.
+- **Method:** each run was first done with the observer in shadow (logged, not used), then with it in
+  control. The swing runs of 30 Nov were started with the pendulum still swinging, which shifts the
+  encoder zero, so they were repeated on 1 Dec. The numbers below are from the clean runs.
+
+| Run | Dirty derivative | Frozen E observer |
+|:---|:---|:---|
+| Centring loop, two-tone: pendulum-rate error | 57 mrad/s, 16 ms lag | **19 mrad/s, no lag** |
+| Centring loop: command chatter (RMS of the change per ms) | 3.39 mV/ms | **0.53 mV/ms (6.4× lower)** |
+| Centring loop: cart travel, peak-to-peak | 0.369 m | 0.366 m |
+| Damping, <i>K</i><sub>θ</sub> = 0.2: 12° → below 5° | **7.9 s** | 11.0 s |
+| Damping, <i>K</i><sub>θ</sub> = 0.4: 12° → below 5° | 5.9 s | 6.0 s |
+| Damping, <i>K</i><sub>θ</sub> = 0.4: swing left after 40 s | **1.3°** | 3.7° |
+| Damping: command chatter | — | **18–23× lower** |
+| Large swing to 123°: pendulum-rate error | 226–498 mrad/s | **27–62 mrad/s (about 1 % of the rate)** |
+
+![Swing damping](results/rig_2026-12-01/damping.png)
+
+**Figure 30.** Swing damping on the rig, 1 Dec 2026: the peak swing angle after each release, on a
+log scale, with the dirty derivative (dashed) or the observer (solid) in the damping loop, at
+<i>K</i><sub>θ</sub> = 0.2 and 0.4. Each pair was recorded in the same session, started with the
+pendulum hanging still.
+
+> **What it shows.** Down to about 5° the two sources damp the swing at a similar rate. At
+> <i>K</i><sub>θ</sub> = 0.4 the observer's swing then stops decaying at about 3.7°, while the dirty
+> derivative's keeps falling to about 1.3°. At <i>K</i><sub>θ</sub> = 0.2 the observer is slower
+> throughout.
+>
+> **What it means.** The observer damps a little more weakly than the dirty derivative, as the
+> closed-loop simulation predicted. The likely reason is the cart's static friction. The dirty
+> derivative's noise keeps shaking the cart loose; the observer's smooth command is too small at small
+> swings to move it. The observer's real gain is the 18–23× quieter command.
+
+#### 12.6.3 Upright balancing in the vendor's controller
+
+The vendor's balancing controller (PendStabPD), rebuilt offline from the logs to 10<sup>−7</sup> V,
+is u = −25 θ − 0.1 ∫θ − 1.8 θ̇ + 8 <i>x</i> + 0.3 ∫<i>x</i> + 4 ẋ, active while |θ| ≤ 0.2 rad.
+- **The swap.** A switch replaces its angle-rate term −1.8 θ̇ (a filtered derivative) with
+  −1.8 × est4 from the frozen observer.
+- **Run15:** caught on the vendor's derivative, then switched to the observer for 31 s.
+- **Run16:** the observer in place from before the catch.
+
+| 2 Dec 2026 | Vendor's derivative (run13–run15) | Observer, switched in (run15) | Observer from the catch (run16) |
+|:---|:---|:---|:---|
+| Angle wobble, std | 5.5–6.5 mrad | **3.8 mrad** | 4.6 mrad |
+| Slow sway below 1 Hz, std | 5.0–6.0 mrad | **1.9 mrad** | 2.2 mrad |
+| Fast wobble above 1 Hz, std | 1.9–2.1 mrad | 3.1 mrad | 3.9 mrad |
+| Cart motion, std | 17–19 mm | **7.4 mm** | 12 mm |
+| Command chatter above 10 Hz, RMS | 173–184 mV | **18 mV** | 19 mV |
+| Command beyond ±2.5 V at the catch | 18–40 ms | – | **4 ms** |
+| Settled within 20 mrad after the catch | 0.15–1.3 s | – | 1.1 s |
+
+![Balancing with the observer](results/rig_2026-12-02/balance_obs.png)
+
+**Figure 31.** Run15: the vendor's balancing controller, with its angle-rate term switched to the
+frozen E observer for 31 s (shaded). The panels show the angle from upright, the cart position and the
+command. The bottom panel zooms ±3 s around the switch.
+
+> **What it shows.** With the observer, the slow sway of the angle and the cart's 3-s back-and-forth
+> almost disappear, and the command loses most of its chatter. A short faster oscillation, within ±2
+> encoder counts, appears at times. Switching in moved the angle by about 1°; switching back moved it
+> by nothing visible.
+>
+> **What it means.** Balancing with the observer's rate is calmer by every measure the eye sees:
+> 30–40 % less wobble, 2.6× less cart motion, 10× less chatter. The price is a small 2.5 Hz component,
+> which raises the angle-rate RMS (46 against 25–28 mrad/s).
+
+![The catch on the observer](results/rig_2026-12-02/run16.png)
+
+**Figure 32.** The catch, from the moment the controller switches on: run16 (the observer's rate in
+the angle term) against run15 (the vendor's).
+
+> **What it shows.** With the vendor's derivative, the command jumps to −5 V for about 40 ms. Its
+> derivative path starts from zero, so only the proportional term acts at first. With the observer,
+> the rate term acts from the first sample, and the command stays near the ±2.5 V clip for 4 ms. Its
+> first rebound is larger (0.13 against 0.08 rad), but both settle within about a second.
+>
+> **What it means.** The observer catches the pendulum even though it is still 0.46 rad and
+> 0.43 rad/s off at that moment, after the hand lift it does not model.
+>
+> A simulation had predicted that this catch would fail. The cause was that it started the simulated
+> observer with zeroed internal filter states. From the observer's real state, replayed from the
+> recording, the simulation reproduces the catch: the command minimum is −2.58 V in both. It also shows
+> the margin: the observer catch fails if the motor gives 11 N/V or more (measured 8–9). The vendor's
+> derivative still catches at 16 N/V or more. So catching on the vendor's derivative stays the safer
+> default.
+
+#### 12.6.4 Online learning on the rig data
+
+- **The test:** each model (A–E, plus E in its deployed rigid-pendulum form) was replayed offline on
+  the vendor balancing run and on five 1 Dec swing runs.
+- **The comparison:** frozen at its trained parameters, against learning online with its own law from
+  the moment the controller switches on (or the pendulum is released). The command was clipped to
+  ±2.5 V as on the rig. Details in `results/rig_2026-12-01/online_vs_frozen/README.md`.
+
+![Online vs frozen](results/rig_2026-12-01/online_vs_frozen/online_vs_frozen.png)
+
+**Figure 33.** Online vs frozen learning on rig recordings (offline replays). Top: the vendor
+balancing run. The panels show pendulum-rate and cart-velocity errors frozen and with three ways of
+starting the learning, and the parameter drift. Bottom left: the angle offset. Bottom right: the swing
+runs, online error divided by frozen error, and the drift.
+
+> **What it shows.**
+> - **Frozen,** all models are equally good near upright (40–44 mrad/s, against the vendor
+>   derivative's 120).
+> - **Online,** A runs into its weight bound, and B and D get worse. C gains a little on the swing
+>   runs (median 12 %) and nothing while balancing.
+> - **E blows up within 1–7 s** whenever its memory starts empty. With its training memory kept, it
+>   is stable but no better.
+>
+> **What it means.** On this rig's data, learning online after deployment does not pay. Keep the
+> frozen E. Online learning does remove the deployed E's steady 2° angle offset. But the offset comes
+> from the rigid-pendulum conversion, and it never reached the rate estimate the controller uses.
+
+#### 12.6.5 Verdict and limits
+
+- **The verdict.** The frozen E observer works as a drop-in velocity source on the real rig, in the
+  hanging loops and in upright balancing. It has no lag, and a quarter of the noise of the rig's
+  derivatives. It also makes the command 6–23× quieter.
+- **Its limits:**
+  - slightly weaker swing damping at small amplitudes;
+  - a small 2.5 Hz component while balancing;
+  - a cart-velocity estimate no better than the derivative's when the cart is almost still;
+  - less motor-gain margin when catching.
+- **Lessons:**
+  - The encoder zero is set when the model starts, so the pendulum must hang still at that moment.
+  - The vendor's mask shows a cart gain of 3, where the logs prove 8.
+  - Simulink's Saturation block defaults to ±0.5 V.
+  - `run_rig_evaluation.py` scores each estimate 1 ms early, a small pessimism on fast swings. The
+    later analyses align it.
+
 ---
 
 ## 13. Literature review and result cross-verification
@@ -4916,6 +5096,9 @@ no commit or file was lost. The original branches still exist on GitHub unchange
 | `feature/approach-d-physics-icl` | Approach D (with A and B as baselines) |
 | `feature/approach-e-hybrid` | Approach E (with B and D) |
 | `feature/shared-benchmark` | All five side by side, and the rig-data tool |
+
+The rig work of Nov–Dec 2026 was done on two short branches, `online-vs-frozen` and `rig-balancing`,
+both merged here.
 
 `git checkout <branch>` shows any of them exactly as it was. Each branch's diagrams are kept here
 under a prefixed name (for example `approach_b_observer_block_diagram.svg`), and each branch's
