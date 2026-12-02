@@ -1,5 +1,5 @@
 # Recording conditions of the rig runs in this folder (session of 6 Nov 2026). Lines starting with # are ignored.
-# Full record of the session: docs/rig_session_2026-11-06.md
+# Full record of the session: RIG_GUIDE.md, Appendix A
 #
 # Units actually logged: the vendor encoder block already outputs metres and radians.
 cart_units = m

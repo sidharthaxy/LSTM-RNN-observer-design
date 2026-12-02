@@ -41,6 +41,7 @@ history (§14.3).
   - [Diagram commands](#diagram-commands)
   - [Everything, in order](#everything-in-order)
 - [1. Overview: what was built and which approach is best](#1-overview-what-was-built-and-which-approach-is-best)
+- [RIG_GUIDE.md: the real-rig sessions of 6 Nov – 2 Dec 2026, step by step, with how to rerun them](RIG_GUIDE.md)
 
 **Background**
 
@@ -3942,7 +3943,7 @@ live. No balancing controller is needed: the pendulum hangs, and a weak cart-cen
 cart on the track (§12.2).
 
 One session was recorded on 6 Nov 2026: 16 runs, all in `data/rig/`. Its full record, including
-the problems met in the lab, is `docs/rig_session_2026-11-06.md`; the results are in §12.5. The rig
+the problems met in the lab, is Appendix A of [RIG_GUIDE.md](RIG_GUIDE.md); the results are in §12.5. The rig
 in the lab is the Feedback digital pendulum **33-200 (mechanical unit) with the 33-201 controller**.
 These are most likely the units the 33-936S manual itself describes: it calls them the "Digital
 Pendulum mechanical unit" and the "Digital Pendulum Controller". The manual's parameter table, which
@@ -4890,7 +4891,8 @@ each point is worked out in full.
 | `data/rig/metadata.txt` | Recording conditions of the 6 Nov 2026 session: units, signs, 8 N/V, measured pendulum frequency, pendulum and mass-step description |
 | `scripts/rig/rig_inputs.m`, `scripts/rig/export_run.m` | MATLAB: the input of every rig run, and the CSV export after each run (§12.2) |
 | `scripts/rig/characterise_rig.py` | Integrity, input reconstruction, angle sign, pendulum frequency and damping, break-away, cart model and closed-loop check of the rig recordings; Figure 28 (§12.5); `--calibrate`: the automatic calibration into metadata.txt (§12.5.5) |
-| `data/rig/*.csv`, `docs/rig_session_2026-11-06.md` | The 16 recordings of 6 Nov 2026 (raw, never edited) and the full record of that session |
+| `data/rig/*.csv`, `RIG_GUIDE.md` | The 16 recordings of 6 Nov 2026 (raw, never edited); the guide holds the full record of that session (Appendix A) and of the later lab sessions |
+| `data/rig_2026-*/`, `simulink/`, `scripts/rig/obs_step.m` and the other observer scripts, `experiments/analyze_*.py` | The closed-loop and balancing sessions of 26 Nov – 2 Dec 2026, the lab models and their analyses (RIG_GUIDE.md) |
 
 **Diagrams**
 

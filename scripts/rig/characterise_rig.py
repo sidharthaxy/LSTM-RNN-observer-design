@@ -2,7 +2,7 @@
 """
 Characterisation of the real-rig recordings in data/rig/ (session of 6 Nov 2026), README §12.5.
 
-Checks, in the order of docs/rig_session_2026-11-06.md §11:
+Checks, in the order of RIG_GUIDE.md, Appendix A.8:
     A  integrity: header, row count, 1 ms steps, initial values, encoder quantisation
     B  excitation reconstructed from the logged total command and the centring loop, against the
        nominal input of each run (catches column, sign, amplitude and timing errors)
@@ -46,7 +46,7 @@ X_COUNT = 0.078 / 1024            # cart encoder step [m]
 A_COUNT = 2.0 * np.pi / 2048      # pendulum encoder step [rad]
 HEADER = "time_s,cart_pos,pend_angle,command_v"
 
-# Amplitudes actually used on 6 Nov 2026 (docs/rig_session_2026-11-06.md §5)
+# Amplitudes actually used on 6 Nov 2026 (RIG_GUIDE.md, Appendix A.4)
 A_TWOTONE = {"run4_twotone_trial1": 0.25}
 A_TWOTONE_DEFAULT, A_FADING, A_HELDOUT = 0.35, 0.40, 0.70
 RUNS = ["run1_rest_trial1", "run3_deadzone_trial1", "run2_freeswing_trial1", "run2_freeswing_trial2",

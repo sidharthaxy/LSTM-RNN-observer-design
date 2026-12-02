@@ -66,8 +66,6 @@ figures/rig/rig_demo/
 # Type-checker cache
 .mypy_cache/
 
-# Real rig: local copies kept out of the repo
-#   "Realrig values/": byte-identical copies of data/rig/*.csv (plus an unrelated personal file)
-#   rig_handoff/: the lab handoff; its text is docs/rig_session_2026-11-06.md, its scripts scripts/rig/
-Realrig values/
-rig_handoff/
+# Real rig: the pendrive kit for the lab PC, a copy of tracked files (RIG_GUIDE.md, Appendix B)
+obs_lab/
+obs_lab.zip

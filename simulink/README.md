@@ -1,8 +1,8 @@
 # Simulink models used on the rig (Nov–Dec 2026)
 
-> **The `.mdl` files are not in the public repository.** They are built from Feedback Instruments'
-> vendor models and contain Feedback's encoder and DAC blocks; see "Vendor-derived content" below.
-> This README describes them, so that the wiring is documented either way.
+> **These models are built from Feedback Instruments' vendor models** and contain Feedback's encoder
+> and DAC blocks; see "Vendor-derived content" below. They are kept here so that the lab sessions can
+> be reproduced. The step-by-step account of how they were used is [RIG_GUIDE.md](../RIG_GUIDE.md).
 
 ## Requirements
 
@@ -74,7 +74,7 @@ subsystem active while |θ| ≤ 0.2 rad, with a safety stop at |x| > 0.3 m.
 **Procedure for every run:** start with the pendulum hanging completely still. The encoder zero is
 set at ▶, and upright is defined by it.
 
-## Vendor-derived content (why the models are not committed)
+## Vendor-derived content
 
 All three models contain, copied in full, Feedback Instruments' blocks:
 - **The "Feedback Encoder Block":** a masked subsystem that reads the PCI-1711 digital I/O (latch,
