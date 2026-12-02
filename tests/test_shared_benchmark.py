@@ -119,6 +119,7 @@ def test_warm_start_leaves_a_resting_coordinate_untouched() -> None:
     warm = WarmStartObserver(make_observer("D", d, 0), DT)
     for o in (cold, warm):
         o.reset(np.array([d.meas[0, 0], 0.0, d.meas[0, 1], 0.0]))
+    ec = ew = np.zeros(4)
     for k in range(warm.sg.window):
         ec = cold.update(d.meas[k], 0.0, DT)
         ew = warm.update(d.meas[k], 0.0, DT)

@@ -91,6 +91,7 @@ def test_leakage_pulls_only_the_cart_inertia_back_to_its_prior() -> None:
         for _ in range(500):                                 # 0.5 s, pendulum hanging at rest, no input
             obs.update(np.array([0.0, np.pi]), np.zeros(1), 1e-3)
         out[sigma] = obs.theta.copy()
+    assert lay is not None and P is not None
     e11 = HybridObserver(HybridObserverConfig()).model.entries.index((0, 0))
     cart = np.arange(lay.block_slice("M").start + e11 * P, lay.block_slice("M").start + (e11 + 1) * P)
     prior = HybridObserver(HybridObserverConfig()).theta0[cart]
@@ -173,7 +174,9 @@ def test_rescaled_stack_gives_the_same_solution_in_the_new_units() -> None:
         st.consider(HistoryStackEntry(Y, Y @ theta, 0.0))
     f = np.array([1.0, 6.0, 0.5, 1.0])
     st.rescale_columns(f)                                # column c of Y now multiplies theta_c / f_c
-    np.testing.assert_allclose(st.least_squares(), theta / f, rtol=1e-9)
+    sol = st.least_squares()
+    assert sol is not None
+    np.testing.assert_allclose(sol, theta / f, rtol=1e-9)
     np.testing.assert_allclose(st.information_matrix(), st.data_matrix().T @ st.data_matrix(), rtol=1e-12)
 
 

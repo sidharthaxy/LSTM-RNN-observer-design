@@ -437,7 +437,7 @@ class PILSTMNetwork:
         """(n, n_extra): d tau / d theta_X; columns -e_c for f_0, B_j tanh(u_j / eps) for k_u."""
         cols = [-np.eye(self.n)[:, self.const_coords]]
         if self.n_input_sign:
-            cols.append(self.B * np.tanh(np.atleast_1d(u) / self.u_eps)[None, :])
+            cols.append(np.asarray(self.B * np.tanh(np.atleast_1d(u) / self.u_eps)[None, :], dtype=np.float64))
         return np.hstack(cols)
 
     def extra_force(self, theta: np.ndarray, u: np.ndarray) -> np.ndarray:

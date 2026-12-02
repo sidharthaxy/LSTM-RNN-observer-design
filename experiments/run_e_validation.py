@@ -312,6 +312,7 @@ def plot_weights(ex: Dict[str, Dict[str, Any]], out: Path) -> None:
         ax.grid(False)
         ax.set_title(TITLES[name])
         ax.set_xlabel("time [s]")
+    assert im is not None
     cb = fig.colorbar(im, ax=axes, fraction=0.03, pad=0.02)
     cb.set_label("share given to integral CL (0: instantaneous law)")
     fig.suptitle("Information-weighted blend: one row per eigen-direction of each stack, weakest at the bottom (seed 0)",

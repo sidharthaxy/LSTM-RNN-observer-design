@@ -82,7 +82,7 @@ def job(args: Tuple[str, str, int, bool]) -> List[Dict[str, Any]]:
     if not warm and diverged is None:
         twin = make_twin(obs)
         for test in held_out_tests(data.params_final):
-            r = {**base, "test": test.name}
+            r: Dict[str, Any] = {**base, "test": test.name}
             try:
                 r.update(twin_metrics(twin, test))
             except (FloatingPointError, np.linalg.LinAlgError):
@@ -263,6 +263,7 @@ def warm_summary(runs: pd.DataFrame) -> pd.DataFrame:
     wt = runs.groupby(["scenario", "model", "warm start"])[WARM_COLS].median().unstack("warm start")
     for c in WARM_COLS:
         wt[(c, "ratio")] = wt[(c, True)] / wt[(c, False)]
+    assert isinstance(wt, pd.DataFrame)
     return wt
 
 

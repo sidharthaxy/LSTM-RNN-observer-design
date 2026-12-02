@@ -225,7 +225,7 @@ class PhysicsInformedLSTMObserver:
 
         z = np.array([self.x_hat[0], self.x_hat[1], self.x_hat[2], self.x_hat[3], u])
         o_gate = _sigmoid(self.W_o @ z + self.b_o)
-        self.h = o_gate * np.tanh(self.c)
+        self.h = np.asarray(o_gate * np.tanh(self.c), dtype=np.float64)
 
         self.x_hat[2] = _wrap_angle(self.x_hat[2])
         return np.copy(self.x_hat)
