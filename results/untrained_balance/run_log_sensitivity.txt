@@ -1,0 +1,168 @@
+trained the frozen comparison models in 45 s
+sensitivity: 40 simulations in 236 s
+Untrained observers and balancing: OFFLINE REPLAYS of rig recordings and SIMULATIONS, not live runs.
+
+TEST 1, replay (shadow), command clipped to +-2.5 V; errors over switch-on + 3 s to the end, aligned
+                                           runs x seeds  diverged  th_dot RMSE median [mrad/s]  th_dot RMSE max  x_dot RMSE median [mm/s]  start-up peak median [rad/s]  settled within 10 s [share]  settling median, if settled [s]  drift from start median  max bound ratio
+kind           model                                                                                                                                                                                                                                                           
+trained frozen A                                      4         0                         51.6             98.3                      19.5                          1.51                         0.25                             0.53                        0                0
+               B                                      4         0                         55.5              106                      14.5                          1.45                         0.25                             8.97                        0                0
+               C                                      4         0                         52.3             99.4                      18.6                          1.43                         0.25                              6.1                        0                0
+               D                                      4         0                           56              104                      17.6                          1.71                         0.25                             8.99                        0                0
+               E                                      4         0                         54.8               99                      9.71                          2.13                         0.25                             8.99                        0                0
+               E-phys                                 4         0                         39.4               41                      10.9                          0.83                            1                             2.18                        0                0
+untrained (a)  A                                     20         0                         65.3              246                      20.2                          1.67                         0.25                             8.98                    0.142            0.696
+               B                                     20         0                         67.7              101                        17                          1.69                         0.25                             8.99                   0.0321            0.478
+               C                                     20         0                         40.3             51.3                      12.6                          1.18                          0.8                             5.61                     1.55            0.659
+               D                                     20         0                         70.6              121                      15.6                          1.71                         0.25                             8.99                     1.13                1
+               E                                     20         0                         47.6             75.2                      15.2                           2.5                          0.5                             4.92                      1.9                1
+untrained (b)  A                                     20         0                         65.1              136                      20.3                          1.68                         0.25                             8.98                    0.121            0.486
+               B                                     20         0                         67.4             99.1                      16.9                          1.68                         0.25                             8.99                   0.0312            0.478
+               C                                     20         0                         38.5               50                      12.5                          1.63                          0.6                              4.3                     1.19            0.486
+               D                                     20         0                         64.4              114                      17.6                          1.74                         0.25                             8.99                     0.13          0.00763
+               E                                     20         0                         51.9             83.8                      15.4                          4.07                          0.5                             6.72                     8.36                1
+vendor         vendor filtered derivative             4         0                          106              119                      10.3                           NaN                          NaN                              NaN                      NaN              NaN
+
+  memory rank gate (share of time open after learning starts; windows at end), median
+                     gate open share  first open [s]  windows
+kind          model                                          
+untrained (a) C                0.925               3       48
+              D                0.453            4.75      300
+              E                0.453            4.75      300
+untrained (b) C                0.927               7       48
+              D                    0             NaN      300
+              E                    0             NaN      300
+
+  th_dot RMSE per run, untrained, median over seeds [mrad/s]
+run                  run13_vendor_asis  run14_balance_shadow  run15_balance_obs  run16_balance_obs
+model kind                                                                                        
+A     untrained (a)               54.1                  40.8               73.1                123
+      untrained (b)               52.2                  40.3               73.5                119
+B     untrained (a)                 67                  44.6               68.4                101
+      untrained (b)               66.4                  44.6               68.4               99.1
+C     untrained (a)               39.1                  38.1               39.9                 48
+      untrained (b)               36.9                  34.6               40.9                 48
+D     untrained (a)               56.5                    42               84.8                121
+      untrained (b)                 56                  42.2               72.8                114
+E     untrained (a)               42.4                  48.4               46.8               75.2
+      untrained (b)               61.5                    39               42.3               83.8
+
+  references: trained frozen and the vendor's filtered derivative [mrad/s]
+run                                        run13_vendor_asis  run14_balance_shadow  run15_balance_obs  run16_balance_obs
+model                      kind                                                                                         
+A                          trained frozen               40.7                  33.7               62.5               98.3
+B                          trained frozen               43.2                  35.4               67.8                106
+C                          trained frozen               41.3                  34.2               63.2               99.4
+D                          trained frozen               44.4                  36.5               67.7                104
+E                          trained frozen               44.1                  36.4               65.5                 99
+E-phys                     trained frozen                 41                    41               34.6               37.8
+vendor filtered derivative vendor                        119                   116               96.8               76.8
+
+TEST 2, closed loop (simulation, vendor controller, run16's catch), 60 s
+                                                                n  balanced  fell  diverged  failed at median, from the catch [s]  wobble median [mrad]  cart std median [mm]  peak |u| before clip, median [V]  chatter >10 Hz median [mV]
+kind           model  mode                         motor [N/V]                                                                                                                                                                             
+trained frozen A      from the catch               8.0          1         0     1         0                                 0.542                   NaN                   NaN                              14.9                         NaN
+                                                   11.0         1         0     1         0                                 0.484                   NaN                   NaN                              19.4                         NaN
+                      switched in at +10 s         8.0          1         0     1         0                                  11.3                   NaN                   NaN                              15.8                         NaN
+                                                   11.0         1         0     1         0                                  10.9                   NaN                   NaN                              21.9                         NaN
+               B      from the catch               8.0          1         0     1         0                                  0.54                   NaN                   NaN                              13.5                         NaN
+                                                   11.0         1         0     1         0                                 0.483                   NaN                   NaN                              17.8                         NaN
+                      switched in at +10 s         8.0          1         0     1         0                                  11.3                   NaN                   NaN                              13.8                         NaN
+                                                   11.0         1         0     1         0                                  10.9                   NaN                   NaN                                20                         NaN
+               C      from the catch               8.0          1         0     1         0                                 0.537                   NaN                   NaN                                14                         NaN
+                                                   11.0         1         0     1         0                                  0.48                   NaN                   NaN                              18.2                         NaN
+                      switched in at +10 s         8.0          1         0     1         0                                  11.5                   NaN                   NaN                              14.4                         NaN
+                                                   11.0         1         0     1         0                                  10.9                   NaN                   NaN                              22.3                         NaN
+               D      from the catch               8.0          1         0     1         0                                  1.03                   NaN                   NaN                              15.5                         NaN
+                                                   11.0         1         0     1         0                                 0.458                   NaN                   NaN                              16.1                         NaN
+                      switched in at +10 s         8.0          1         0     1         0                                  11.4                   NaN                   NaN                              27.6                         NaN
+                                                   11.0         1         0     1         0                                  10.9                   NaN                   NaN                              22.8                         NaN
+               E      from the catch               8.0          1         0     1         0                                 0.701                   NaN                   NaN                              21.1                         NaN
+                                                   11.0         1         0     1         0                                 0.454                   NaN                   NaN                              16.2                         NaN
+                      switched in at +10 s         8.0          1         0     1         0                                  11.1                   NaN                   NaN                              25.9                         NaN
+                                                   11.0         1         0     1         0                                  10.7                   NaN                   NaN                              25.3                         NaN
+               E-phys from the catch               8.0          1         1     0         0                                   NaN                  2.97                  9.83                              2.57                        18.7
+                                                   11.0         1         0     1         0                                  1.68                   NaN                   NaN                              13.8                         NaN
+                      switched in at +10 s         8.0          1         1     0         0                                   NaN                  2.85                  9.92                              4.85                        19.3
+                                                   11.0         1         1     0         0                                   NaN                  6.01                  2.21                              4.85                        20.2
+untrained (a)  A      from the catch               8.0          5         0     5         0                                 0.537                   NaN                   NaN                              14.4                         NaN
+                                                   11.0         5         0     5         0                                 0.476                   NaN                   NaN                              18.9                         NaN
+                      switched in at +10 s         8.0          5         0     5         0                                  11.2                   NaN                   NaN                              21.3                         NaN
+                                                   11.0         5         0     5         0                                  10.9                   NaN                   NaN                              24.6                         NaN
+               B      from the catch               8.0          5         0     1         4                                 0.581                   NaN                   NaN                               286                         NaN
+                                                   11.0         5         0     0         5                                 0.417                   NaN                   NaN                               142                         NaN
+                      switched in at +10 s         8.0          5         0     0         5                                  10.9                   NaN                   NaN                               414                         NaN
+                                                   11.0         5         0     0         5                                  10.7                   NaN                   NaN                               224                         NaN
+               C      from the catch               8.0          5         0     5         0                                 0.547                   NaN                   NaN                              14.1                         NaN
+                                                   11.0         5         0     5         0                                 0.488                   NaN                   NaN                              18.8                         NaN
+                      switched in at +10 s         8.0          5         0     5         0                                    11                   NaN                   NaN                              16.7                         NaN
+                                                   11.0         5         0     5         0                                  10.9                   NaN                   NaN                              18.9                         NaN
+               D      from the catch               8.0          5         0     5         0                                 0.599                   NaN                   NaN                              13.8                         NaN
+                                                   11.0         5         0     5         0                                 0.521                   NaN                   NaN                              18.3                         NaN
+                      switched in at +10 s         8.0          5         0     5         0                                    11                   NaN                   NaN                              20.7                         NaN
+                                                   11.0         5         0     5         0                                  10.8                   NaN                   NaN                              23.8                         NaN
+               E      from the catch               8.0          5         0     5         0                                 0.647                   NaN                   NaN                              29.4                         NaN
+                                                   11.0         5         0     5         0                                 0.791                   NaN                   NaN                              34.8                         NaN
+                      switched in at +10 s         8.0          5         0     5         0                                  17.7                   NaN                   NaN                              12.5                         NaN
+                                                   11.0         5         0     5         0                                  11.4                   NaN                   NaN                              17.1                         NaN
+untrained (b)  A      from the catch               8.0          5         0     5         0                                 0.536                   NaN                   NaN                                14                         NaN
+                                                   11.0         5         0     5         0                                 0.474                   NaN                   NaN                              18.6                         NaN
+                      switched in at +10 s         8.0          5         0     5         0                                  11.2                   NaN                   NaN                              29.9                         NaN
+                                                   11.0         5         0     5         0                                  10.9                   NaN                   NaN                              23.7                         NaN
+               B      from the catch               8.0          5         0     0         5                                 0.578                   NaN                   NaN                               166                         NaN
+                                                   11.0         5         0     0         5                                 0.421                   NaN                   NaN                               264                         NaN
+                      switched in at +10 s         8.0          5         0     0         5                                  10.9                   NaN                   NaN                               339                         NaN
+                                                   11.0         5         0     0         5                                  10.7                   NaN                   NaN                               694                         NaN
+               C      from the catch               8.0          5         0     5         0                                 0.533                   NaN                   NaN                              13.8                         NaN
+                                                   11.0         5         0     5         0                                 0.474                   NaN                   NaN                              18.2                         NaN
+                      switched in at +10 s         8.0          5         0     5         0                                  10.9                   NaN                   NaN                                17                         NaN
+                                                   11.0         5         0     5         0                                  10.9                   NaN                   NaN                                21                         NaN
+               D      from the catch               8.0          5         0     5         0                                 0.567                   NaN                   NaN                              14.3                         NaN
+                                                   11.0         5         0     5         0                                 0.508                   NaN                   NaN                              18.7                         NaN
+                      switched in at +10 s         8.0          5         0     5         0                                  11.3                   NaN                   NaN                              13.9                         NaN
+                                                   11.0         5         0     5         0                                  10.7                   NaN                   NaN                              25.8                         NaN
+               E      from the catch               8.0          5         0     5         0                                 0.666                   NaN                   NaN                              24.1                         NaN
+                                                   11.0         5         0     5         0                                 0.685                   NaN                   NaN                                24                         NaN
+                      switched in at +10 s         8.0          5         5     0         0                                   NaN                  4.33                  12.1                              10.3                          15
+                                                   11.0         5         0     5         0                                    11                   NaN                   NaN                              14.7                         NaN
+vendor         vendor vendor derivative throughout 8.0          1         1     0         0                                   NaN                  5.24                  15.7                              4.85                         212
+                                                   11.0         1         1     0         0                                   NaN                  3.59                  9.93                              4.85                         220
+
+  failures: reason counts
+kind            model   reason                            
+trained frozen  A       cart reached the 0.3 m safety stop     4
+                B       cart reached the 0.3 m safety stop     4
+                C       cart reached the 0.3 m safety stop     4
+                D       cart reached the 0.3 m safety stop     4
+                E       cart reached the 0.3 m safety stop     1
+                        pendulum fell (beyond 0.6 rad)         3
+                E-phys  cart reached the 0.3 m safety stop     1
+untrained (a)   A       cart reached the 0.3 m safety stop    20
+                B       cart reached the 0.3 m safety stop     1
+                        observer diverged (NaN or blow-up)    19
+                C       cart reached the 0.3 m safety stop    16
+                        pendulum fell (beyond 0.6 rad)         4
+                D       cart reached the 0.3 m safety stop    20
+                E       cart reached the 0.3 m safety stop    10
+                        pendulum fell (beyond 0.6 rad)        10
+untrained (b)   A       cart reached the 0.3 m safety stop    17
+                        pendulum fell (beyond 0.6 rad)         3
+                B       observer diverged (NaN or blow-up)    20
+                C       cart reached the 0.3 m safety stop    17
+                        pendulum fell (beyond 0.6 rad)         3
+                D       cart reached the 0.3 m safety stop    15
+                        pendulum fell (beyond 0.6 rad)         5
+                E       cart reached the 0.3 m safety stop    15
+
+SENSITIVITY (simulation): switched in at +T s after the catch, plant gain; 'failed x s after' = after the switch-in
+switch-in [s]                                    5.0                 10.0                15.0                20.0                30.0
+model  kind           motor [N/V]                                                                                                    
+E      untrained (b)  8.0          failed 0.9 s after            balanced            balanced            balanced            balanced
+                      9.0          failed 0.8 s after            balanced            balanced  failed 1.4 s after            balanced
+                      10.0         failed 0.6 s after  failed 1.0 s after  failed 1.2 s after  failed 1.0 s after  failed 1.1 s after
+                      11.0         failed 0.8 s after  failed 1.0 s after  failed 1.4 s after  failed 1.1 s after  failed 1.0 s after
+E-phys trained frozen 8.0                    balanced            balanced            balanced            balanced            balanced
+                      9.0                    balanced            balanced            balanced            balanced            balanced
+                      10.0                   balanced            balanced            balanced            balanced            balanced
+                      11.0                   balanced            balanced            balanced            balanced            balanced
+
