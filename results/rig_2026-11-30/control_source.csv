@@ -1,0 +1,12 @@
+run,K_th,in control,max residual [mV],fitted gains
+run8_loop_twotone_dirty_v2,0.0,from 0.0 s: cart dirty,7.887343609447566e-07,"-1.5, -2, 1.091e-11, 2.567e-12"
+run8_loop_twotone_obs,0.0,from 0.0 s: cart dirty; from 10.5 s: cart obs,2.264974618220098,"-1.5, -2, 3.547e-05, 1.121e-05"
+run9_loop_freeswing_dirty,0.0,from 0.0 s: cart dirty,1.593155594780744e-07,"-1.5, -2, -1.607e-11, -1.925e-10"
+run9_loop_freeswing_obs,0.0,from 0.0 s: cart dirty; from 10.5 s: cart obs,1.1234898012621297,"-1.54, -2, -8.156e-06, -0.0001126"
+run10_damp_k01_dirty,0.1,"from 0.0 s: cart dirty, angle dirty",3.321762272093834e-07,"-1.5, -2, 0.1, -1.146e-11"
+run10_damp_k01_obs,0.1,"from 0.0 s: cart obs, angle obs",3.2547640367601377e-07,"-1.5, -2, 0.1, 1.076e-12"
+run10_damp_k02_dirty,0.2,"from 0.0 s: cart dirty, angle dirty",4.46568706512649e-07,"-1.5, -2, 0.2, -4.826e-12"
+run10_damp_k02_obs,0.2,"from 0.0 s: cart obs, angle obs",5.747730057790697e-07,"-1.5, -2, 0.2, 2.119e-11"
+run10_damp_k04_dirty,0.4,"from 0.0 s: cart dirty, angle dirty",1.1217004330961736e-06,"-1.5, -2, 0.4, 2.237e-11"
+run10_damp_k04_obs,0.4,"from 0.0 s: cart obs, angle obs",8.684613329972592e-07,"-1.5, -2, 0.4, 2.267e-11"
+run11_largeswing_trial1,0.0,from 0.0 s: cart dirty,2.528208854394426e-07,"-1.5, -2, 1.935e-12, -1.971e-11"

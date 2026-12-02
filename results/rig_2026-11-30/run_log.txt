@@ -1,0 +1,152 @@
+run8_loop_twotone_dirty_v2 ...
+run8_loop_twotone_obs ...
+run9_loop_freeswing_dirty ...
+run9_loop_freeswing_obs ...
+run10_damp_k01_dirty ...
+run10_damp_k01_obs ...
+run10_damp_k02_dirty ...
+run10_damp_k02_obs ...
+run10_damp_k04_dirty ...
+run10_damp_k04_obs ...
+run11_largeswing_trial1 ...
+
+1. Port test
+                        run  rows  x_hat [m]  x_dot_hat [m/s]  angle_hat [rad]  angle_dot_hat [rad/s] result
+run8_loop_twotone_dirty_v2 50000    6.3e-10          1.9e-09            1e-08                6.3e-08   PASS
+     run8_loop_twotone_obs 50000    5.8e-10          1.5e-09          9.1e-09                6.2e-08   PASS
+ run9_loop_freeswing_dirty 40001    4.7e-11          1.9e-10          8.4e-09                4.3e-08   PASS
+   run9_loop_freeswing_obs 40001    1.7e-11          6.8e-11          8.5e-09                4.4e-08   PASS
+      run10_damp_k01_dirty 40001    7.4e-11            3e-10          8.4e-09                4.5e-08   PASS
+        run10_damp_k01_obs 40001    7.1e-11          2.4e-10          8.1e-09                4.5e-08   PASS
+      run10_damp_k02_dirty 40001    8.3e-11          3.2e-10          8.8e-09                5.8e-08   PASS
+        run10_damp_k02_obs 40001    7.9e-11          5.3e-10          9.3e-09                5.8e-08   PASS
+      run10_damp_k04_dirty 40001    8.3e-11          7.4e-10          9.7e-09                7.3e-08   PASS
+        run10_damp_k04_obs 40001      1e-10            7e-10          9.6e-09                6.1e-08   PASS
+   run11_largeswing_trial1 60001    8.6e-11          6.5e-10          8.4e-09                4.2e-08   PASS
+
+2. Angle zero
+                        run  swing rate at start [deg/s]  hanging position (late) [deg]  (first cycle) [deg]
+run8_loop_twotone_dirty_v2                    6.602e-13                              0                  NaN
+     run8_loop_twotone_obs                    6.602e-13                              0                  NaN
+ run9_loop_freeswing_dirty                        58.97                          18.31                18.32
+   run9_loop_freeswing_obs                        93.85                          3.893                3.911
+      run10_damp_k01_dirty                        95.46                          8.632                8.645
+        run10_damp_k01_obs                        100.3                         -1.579               -1.497
+      run10_damp_k02_dirty                       -85.13                           8.17                7.996
+        run10_damp_k02_obs                        110.5                          8.676                8.659
+      run10_damp_k04_dirty                       -62.77                         -18.77               -19.04
+        run10_damp_k04_obs                        38.48                         -20.58               -19.72
+   run11_largeswing_trial1                          283                         -44.96               -44.69
+
+3. Velocity scores
+                        run                             source  pend err [mrad/s]  pend <10Hz  pend >10Hz  pend lag [ms]  pend gain  cart err [mm/s]  cart <10Hz  cart >10Hz  cart lag [ms]  cart gain
+run8_loop_twotone_dirty_v2                  observer (logged)               18.7        18.6        1.66              0      0.992             2.89        2.39        1.01              0          1
+run8_loop_twotone_dirty_v2                              dirty               57.2        36.2        43.9             16      0.991             8.94        8.86        1.19             18      0.998
+     run8_loop_twotone_obs                  observer (logged)               19.5        19.4        1.27              0      0.985             5.46        5.39       0.543              1          1
+     run8_loop_twotone_obs                              dirty               54.4        31.7          44             16      0.991             8.75        8.65        1.18             18      0.998
+ run9_loop_freeswing_dirty                  observer (logged)               14.1          14        0.66              0       1.01             2.91         2.9      0.0276            NaN        NaN
+ run9_loop_freeswing_dirty observer, zero corrected (offline)               23.7        23.6        1.23             -3      0.991             1.97        1.87       0.563            NaN        NaN
+ run9_loop_freeswing_dirty                              dirty                114         105        45.2             19       0.99            0.585       0.283       0.491            NaN        NaN
+   run9_loop_freeswing_obs                  observer (logged)               36.5        36.5        1.46             -5      0.981            0.819       0.657       0.449            NaN        NaN
+   run9_loop_freeswing_obs observer, zero corrected (offline)               25.4        25.3        1.42             -3      0.988            0.998       0.832       0.516            NaN        NaN
+   run9_loop_freeswing_obs                              dirty                106        95.7        45.1             19      0.989            0.503       0.219       0.426            NaN        NaN
+      run10_damp_k01_dirty                  observer (logged)               11.6        11.5       0.875             -1      0.998             3.26        3.25       0.223             17      0.946
+      run10_damp_k01_dirty observer, zero corrected (offline)               20.5        20.5        1.16             -1      0.989             2.41        2.34       0.472              6       1.03
+      run10_damp_k01_dirty                              dirty               76.8        62.2          45             19       0.99             1.32        1.03       0.804             19      0.987
+        run10_damp_k01_obs                  observer (logged)               32.6        32.6        1.32              0      0.975             2.15        2.04        0.52              5       1.07
+        run10_damp_k01_obs observer, zero corrected (offline)               28.7        28.6        1.25              0      0.981              2.3         2.2        0.53              4       1.08
+        run10_damp_k01_obs                              dirty               86.3        73.6        44.9             18       0.99             1.59         1.3       0.879             19      0.988
+      run10_damp_k02_dirty                  observer (logged)               13.8        13.7       0.901              0      0.998             3.74        3.73       0.234              7      0.928
+      run10_damp_k02_dirty observer, zero corrected (offline)               14.8        14.7       0.961              0      0.995             3.35        3.32        0.33              4      0.975
+      run10_damp_k02_dirty                              dirty               61.8        42.6        44.6             16      0.992             1.77        1.58       0.782             17      0.991
+        run10_damp_k02_obs                  observer (logged)                 19          19       0.993              0          1             3.52        3.48       0.329             11      0.951
+        run10_damp_k02_obs observer, zero corrected (offline)               23.8        23.7        1.36              0      0.993             2.96        2.84       0.579              8      0.991
+        run10_damp_k02_obs                              dirty               63.6        45.3        44.5             19       0.99             2.49         2.3       0.825             18       0.99
+      run10_damp_k04_dirty                  observer (logged)               29.2        29.1         1.7              0      0.992             1.53        1.18       0.814              0          1
+      run10_damp_k04_dirty observer, zero corrected (offline)               13.7        13.6        1.35              0       1.01             3.67        3.62       0.466              0      0.956
+      run10_damp_k04_dirty                              dirty               53.8          27        46.3             11      0.995             2.73         2.5        1.06              2          1
+        run10_damp_k04_obs                  observer (logged)               30.7        30.6        1.32              0      0.983             2.73        2.67       0.473              0      0.978
+        run10_damp_k04_obs observer, zero corrected (offline)                 21        20.9        1.42              0      0.993             3.13           3       0.581              0      0.998
+        run10_damp_k04_obs                              dirty                 52          28        43.5              8      0.997             3.02        2.91       0.742             13      0.994
+   run11_largeswing_trial1                  observer (logged)                177         177       0.926              4       1.04             11.7        11.7       0.269             72      0.652
+   run11_largeswing_trial1 observer, zero corrected (offline)               27.3        27.2        1.24              0          1              2.7        2.59       0.565              9      0.959
+   run11_largeswing_trial1                              dirty                192         187        45.3             17      0.991             2.06        1.86        0.83             17       0.99
+
+4. Control source
+                        run  K_th                                    in control  max residual [mV]                      fitted gains
+run8_loop_twotone_dirty_v2     0                        from 0.0 s: cart dirty          7.887e-07    -1.5, -2, 1.091e-11, 2.567e-12
+     run8_loop_twotone_obs     0 from 0.0 s: cart dirty; from 10.5 s: cart obs              2.265    -1.5, -2, 3.547e-05, 1.121e-05
+ run9_loop_freeswing_dirty     0                        from 0.0 s: cart dirty          1.593e-07  -1.5, -2, -1.607e-11, -1.925e-10
+   run9_loop_freeswing_obs     0 from 0.0 s: cart dirty; from 10.5 s: cart obs              1.123 -1.54, -2, -8.156e-06, -0.0001126
+      run10_damp_k01_dirty   0.1           from 0.0 s: cart dirty, angle dirty          3.322e-07         -1.5, -2, 0.1, -1.146e-11
+        run10_damp_k01_obs   0.1               from 0.0 s: cart obs, angle obs          3.255e-07          -1.5, -2, 0.1, 1.076e-12
+      run10_damp_k02_dirty   0.2           from 0.0 s: cart dirty, angle dirty          4.466e-07         -1.5, -2, 0.2, -4.826e-12
+        run10_damp_k02_obs   0.2               from 0.0 s: cart obs, angle obs          5.748e-07          -1.5, -2, 0.2, 2.119e-11
+      run10_damp_k04_dirty   0.4           from 0.0 s: cart dirty, angle dirty          1.122e-06          -1.5, -2, 0.4, 2.237e-11
+        run10_damp_k04_obs   0.4               from 0.0 s: cart obs, angle obs          8.685e-07          -1.5, -2, 0.4, 2.267e-11
+   run11_largeswing_trial1     0                        from 0.0 s: cart dirty          2.528e-07   -1.5, -2, 1.935e-12, -1.971e-11
+
+5a. Centring
+                        run  window  cart peak |x| [m]  cart min [m]  cart RMS [m]  cart max-min [m]  cart mean [m]  cart std [m]  cart min 0-8.4 s (dirty in control in both) [m]  u RMS [V]  chatter HP10 [mV]  chatter step [mV/ms]
+run8_loop_twotone_dirty_v2 15-50 s             0.2651       -0.2651        0.1372            0.3694       -0.05991        0.1234                                          -0.2674     0.2035              2.415                 3.391
+     run8_loop_twotone_obs 15-50 s             0.2916       -0.2916        0.1522            0.3655       -0.08974        0.1229                                          -0.2909     0.2224              1.095                0.5309
+
+5b. Damping
+                       run  K_th  hanging pos [deg]  first peak [deg]  last peak [deg]  time to < 5 deg [s]  time 12 -> 5 deg (measured) [s]  decay rate 12-4 deg [1/s]  time 12 -> 5 deg (fit) [s]  decay rate all peaks > 2 deg [1/s]  cart travel max-min [m]  cart peak |x| [m]  peak |u| [V]  chatter HP10 [mV]  chatter step [mV/ms]
+run9_loop_freeswing_dirty     0              18.31             17.57            12.46                  NaN                              NaN                        NaN                         NaN                            0.008758                  0.01127            0.01127       0.02841              1.007                0.5451
+  run9_loop_freeswing_obs     0              3.893             15.28            11.94                  NaN                              NaN                        NaN                         NaN                            0.006247                 0.003123           0.003123       0.01322             0.9064                 0.328
+     run10_damp_k01_dirty   0.1              8.632             16.33            6.337                  NaN                              NaN                    0.01666                       52.56                             0.02098                  0.04327            0.04045        0.1766              4.822                 5.953
+       run10_damp_k01_obs   0.1             -1.579             18.66             7.57                  NaN                              NaN                    0.01512                       57.91                             0.02014                  0.03771            0.03542        0.1638               1.09                0.4262
+     run10_damp_k02_dirty   0.2               8.17             14.87            3.965                23.25                            21.23                     0.0259                       33.81                             0.02691                   0.0582            0.05705        0.2735              9.123                 10.05
+       run10_damp_k02_obs   0.2              8.676              18.6            4.295                20.71                            17.24                    0.02204                       39.72                             0.02917                  0.06117            0.04464        0.2885              0.748                0.4434
+     run10_damp_k04_dirty   0.4             -18.77             16.53            2.446                7.739                            6.498                     0.1293                        6.77                             0.03576                   0.0796             0.0796        0.4889              18.68                 17.19
+       run10_damp_k04_obs   0.4             -20.58              16.7            2.133                9.846                            8.457                    0.09646                       9.076                             0.04575                  0.06315            0.06071        0.4198              1.088                0.5741
+  run11_largeswing_trial1     0             -44.96             69.16            14.75                  NaN                              NaN                        NaN                         NaN                             0.02236                  0.04388            0.04029        0.2109              1.697                 1.846
+
+simulating ...
+
+5c. Simulation, released from 17 deg, same metrics
+   source  K_th  angle zero error [deg]  decay rate 12-4 deg [1/s]  time 12 -> 5 deg (fit) [s]  decay rate all peaks > 2 deg [1/s]  time to < 5 deg [s]  cart travel max-min [m]  peak |u| [V]  chatter HP10 [mV]  chatter step [mV/ms]
+   dirty     0                       0                    0.06296                       13.91                             0.06362                20.08                  0.01455       0.04657              2.006                 1.394
+observer     0                       0                    0.06424                       13.63                             0.06504                18.93                  0.01385       0.03393              1.417                0.2871
+   dirty   0.1                       0                    0.07445                       11.76                             0.07573                14.63                  0.03427        0.1527              4.746                 4.592
+observer   0.1                       0                    0.06977                       12.55                             0.07066                15.23                  0.03496          0.15              1.408                0.3673
+   dirty   0.2                       0                     0.1081                       8.101                             0.09776                9.052                  0.05167        0.2713              8.384                  7.43
+observer   0.2                       0                    0.09796                       8.937                             0.08439                9.678                  0.05291          0.26              1.471                0.4345
+   dirty   0.4                       0                     0.2142                       4.086                              0.1583                5.265                  0.08441        0.4342               15.1                 12.03
+observer   0.4                       0                     0.1718                       5.096                              0.1193                5.921                  0.08697        0.4011              1.671                0.5132
+observer   0.1                  -1.579                    0.06934                       12.63                              0.0704                15.23                  0.03515        0.1509              1.547                0.3874
+observer   0.2                   8.676                     0.1081                       8.095                             0.09126                8.494                  0.05126        0.2556             0.5377                0.2981
+observer   0.4                  -20.58                      0.184                       4.757                              0.1419                6.016                   0.1087        0.4298               1.13                0.4361
+
+6. Large swing by amplitude
+ swing amplitude [deg]  seconds  observer logged [mrad/s]  observer zero-corrected [mrad/s]  dirty [mrad/s]  reference RMS [rad/s]  angle residual logged [mrad]  angle residual corrected [mrad]
+                 0-20     33.6                     59.83                             25.12           128.8                   1.14                         315.3                            5.594
+                20-40    17.24                     140.4                              28.9           199.4                  1.873                         308.9                            3.993
+                40-60    6.249                     354.8                             27.71           327.3                  3.191                         282.4                            4.351
+                60-80    1.711                     585.2                             44.05           387.7                  4.134                         257.1                            4.868
+
+7. Suspicious items
+                        run  largest time step [ms]  min x [m]  max x [m]  samples |x| > 0.28 m  obs_flag nonzero  start: obs pend err 0-0.5 s [rad/s]  start: last time pend err > 0.1 rad/s within 5 s [s]  start: |u| max 0-0.5 s [V]
+run8_loop_twotone_dirty_v2                       1    -0.2674     0.1198                     0                 0                              0.02063                                                     0                      0.4282
+     run8_loop_twotone_obs                       1    -0.2917    0.09803                  4301                 0                              0.05791                                                     0                      0.4253
+ run9_loop_freeswing_dirty                       1   -0.01127         -0                     0                 0                                1.113                                                 0.392                      0.1924
+   run9_loop_freeswing_obs                       1  -0.003123         -0                     0                 0                                1.632                                                 0.528                     0.09213
+      run10_damp_k01_dirty                       1   -0.04045   0.002818                     0                 0                                1.643                                                 0.569                      0.2477
+        run10_damp_k01_obs                       1   -0.03542   0.002285                     0                 0                                1.841                                                 0.532                      0.1529
+      run10_damp_k02_dirty                       1   -0.05705   0.001143                     0                 0                                 1.64                                                 2.445                      0.2923
+        run10_damp_k02_obs                       1   -0.04464    0.01653                     0                 0                                 1.91                                                 4.486                      0.3231
+      run10_damp_k04_dirty                       1    -0.0796         -0                     0                 0                                1.234                                                 0.568                      0.5052
+        run10_damp_k04_obs                       1   -0.06071   0.002437                     0                 0                                1.027                                                 0.522                      0.4335
+   run11_largeswing_trial1                       1   -0.04029    0.00358                     0                 0                                5.263                                                     5                      0.1673
+
+8. 26 Nov run: first NaN at row 62; arguments of the library tanh calls (Python replay)
+  row  command term 8u/0.05  cart friction x_dot_hat/0.01  pend friction theta_dot_hat/0.05
+  58                 64.28                         4.983                             3.039
+  59                 64.97                         5.039                             3.075
+  60                  64.4                         5.097                             3.112
+  61                 63.85                         5.155                             3.147
+  62                 63.34                         5.212                              3.18
+30 Nov: 480009 samples; command-term argument in [44, 64): 16387; >= 64: 4809; flag 8 never set
+
+wrote results/rig_2026-11-30

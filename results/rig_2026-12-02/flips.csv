@@ -1,0 +1,3 @@
+flip,t [s],switch output at the flip [V],command jump at the flip [V],typical sample-to-sample |du| before [V],angle peak |dev| 2 s before [mrad],angle peak |dev| 2 s after [mrad],cart peak |dev| 2 s after [mm],command >10 Hz RMS 2 s before [mV],command >10 Hz RMS 2 s after [mV]
+to observer,20.316,-0.02112520319999998,0.022194092299999996,0.0086697733,9.157865309069999,18.36175002907,39.9016464643425,166.49181193946896,22.052472100129798
+back to vendor,51.121,-0.032444881344,-0.032854398300000004,0.001450534200000006,7.671437918935,7.671437918935,19.160159230454997,21.180710727352057,184.63876561318116

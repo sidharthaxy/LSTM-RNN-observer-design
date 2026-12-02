@@ -1,0 +1,10 @@
+case,observer D: caught,failed at [s],max |x| [m],min u [V],"vendor D, same start: caught",vendor D max |x| [m]
+"1 Dec setup: run13 angle/rate, cart at rest, observer error with p_f = nu = 0",False,0.593,0.2980526142714048,-23.600167957011998,True,0.1370582001375891
+"run16 catch, observer error with p_f = nu = 0",False,0.491,0.2977745850379678,-11.397544510058626,True,0.05504675815766598
+"run16 catch, observer full state from the replay",True,,0.037206696762913646,-2.5789512545485924,True,0.05504675815766598
+"run16 catch, full state, motor 6 N/V",True,,0.0406007148955435,-2.5789512545485924,True,0.05962308584303009
+"run16 catch, full state, motor 12 N/V",False,0.953,0.2987567416750563,-9.945166554517343,True,0.05115442010840161
+"run14 catch (faster, -1.0 rad/s), full state",True,,0.036633204938715525,-2.1664862500567525,True,0.07157913620096416
+"run13 catch (fastest, -1.5 rad/s), full state",True,,0.06547541019383475,-1.8636724526474064,True,0.1213426067873318
+"run13 catch, full state, motor 12 N/V",False,1.11,0.29967784976750456,-15.547047435422407,True,0.11308989858265352
+"run13 catch, observer error with p_f = nu = 0",False,0.578,0.29925067757358853,-20.895494989408427,True,0.1213426067873318

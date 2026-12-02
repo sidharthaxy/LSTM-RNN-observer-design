@@ -1,0 +1,65 @@
+# Copied from data/rig/metadata.txt (6 Nov 2026 session); the rig, units and conventions are unchanged. 2 Dec notes at the end.
+# Recording conditions of the rig runs in this folder (session of 6 Nov 2026). Lines starting with # are ignored.
+# Full record of the session: docs/rig_session_2026-11-06.md
+#
+# Units actually logged: the vendor encoder block already outputs metres and radians.
+cart_units = m
+# Not used with cart_units = m. Actual resolution: 0.078 m per 1024 counts (7.6172e-5 m).
+cart_counts_per_m = 13128.2
+# +1: the logged position grows when a positive command pushes the cart (verified on the rig; +x = towards the "Feedback" logo end)
+cart_sign = 1
+angle_units = rad
+# Not used with angle_units = rad. Actual resolution: 2048 counts per revolution.
+angle_counts_per_rev = 2048.0
+# The logged angle reads pi with the pendulum hanging still at model start: vendor convention, 0 = upright.
+angle_zero = upright
+# -1: the logged angle grows when the bob swings towards +x, the opposite of the repo's convention
+# (fitted cart-acceleration-to-angle gain -0.104 rad per m/s^2 on run4 and run5; the repo's plant gives +1/g).
+angle_sign = -1
+command_units = V
+# Manual (33-936S, p. 7): a command of +-2.5 V gives about +-20 N, i.e. about 8 N/V. The recordings agree:
+# 3.1-3.5 m/s^2 per V while moving, times the manual's M + m = 2.63 kg, gives 8.2-9.2 N/V.
+# (The repo's simulation and the original template assumed 2 N/V, i.e. 20 N at 10 V.)
+newtons_per_volt = 8.0
+# Manual (p. 3, 7): 1 m track, cart bounded to -0.5 ... +0.5 m. The limit switches sit a little inside the ends.
+# The largest recorded excursion is 0.294 m.
+track_half_length_m = 0.5
+# Measured on the three free swings (zero crossings, large-angle corrected): 5.478 +- 0.003 rad/s.
+# Sets the gravity scale of models D and E to omega^2 = 30.0 1/s^2 (the simulation default, 5, is for the simulated pendulum).
+pendulum_natural_frequency_rad_s = 5.478
+pendulum = Feedback 33-200 with two pendulum arms fixed to the same cart shaft (arm-fixing screws tight; user), so they turn together; a short length of rod continues above the pivot (user). Geometry and masses not recorded (measured natural frequency 5.478 rad/s, equivalent length 0.327 m)
+mass_step_pendulum = a small stapler taped at the bottom weight of the pendulum (user); not weighed. Natural frequency +0.17 %, as expected for a mass added at the bob; the step shows in the pendulum mass and the cart coupling instead
+notes = The vendor Feedback DAC block adds its own static-friction compensation (default 0.1 V each way; values on this rig not read) and clips at +-2.5 V; command_v is logged before it. Feedback 33-200/33-201, PCI-1711, MATLAB R2009a Real-Time Windows Target, 1 kHz ode1. Centring loop: Transfer Fcn (2.03 s + 1.5)/(0.02 s + 1) on (0 - x), i.e. Kp 1.5 V/m, Kd 2.0 V s/m, tau 0.02 s. command_v = total DAC command (excitation + loop). A_twotone 0.25 V (run4 trial 1), 0.35 V (run4 trials 2-3, run7); A_fading 0.40 V; A_heldout 0.70 V. Order: Connect, green Start, Run; red Stop before the model stops.
+#
+# ---- Session of 2 Dec 2026: the vendor balancing controller with the observer switch built in (obsbal.mdl)
+# obsbal.mdl = the vendor's PendStabPD (u = -25 th - 0.1 int(th) - 1.8 th_dot_f + 8 x + 0.3 int(x) + 4 x_dot_f, enabled
+# while raw angle <= 0.2 rad; cart position gain 8 V/m as identified from the logs, not the 3 read from the mask) plus:
+#   obs_step.m outside the Enabled subsystem, its command input through a Saturation and a Unit Delay;
+#   PID1 left as supplied (its mask refuses D = 0); inside the controller a copy of the vendor angle D path,
+#   (0 - th) -> 1.8 -> du/dt -> 1e4/(s^2 + 70.7 s + 1e4), is subtracted from -1.8 * est4, and a Manual Switch chooses
+#   between Constant 0 (vendor) and that difference, added to PID1's output before Add1. Observer position: the angle
+#   D term becomes -1.8 * est4.
+# Logged with export_run_obs 1:10. Columns 8 and 9 (headed x_dot_dirty, angle_dot_dirty by export_run_obs) hold the
+# VENDOR-STYLE filtered velocities du/dt -> 1e4/(s^2 + 70.7 s + 1e4) of the cart position and raw angle (gain 1), not
+# the dirty derivative; they run from model start (the vendor's own D path restarts at each enable).
+#   run14_balance_shadow: shadow run, the switch on vendor throughout (the switch output was exactly 0: the vendor law
+#     reproduces the logged command to 6e-6 mV). 30 s; started hanging still; turned up counter-clockwise by hand;
+#     controller enabled at 4.502 s (raw angle 0.199 rad) and stayed enabled; balanced to the end; obs_flag 0.
+#     The observer's command input went through the Saturation block at its DEFAULT limits of +-0.5 V (set to +-2.5 V
+#     after this run). --compare passes (5e-8) with the command clipped to +-0.5 V:
+#       python scripts/rig/frozen_observer.py --compare data/rig_2026-12-02/run14_balance_shadow.csv --u-clip 0.5
+#   run15_balance_obs: the observer balancing run, 60 s. The Saturation on the observer's command input now at
+#     +-2.5 V (it was the block's Simulink default of +-0.5 V in run14; that block is only on the observer's input,
+#     not in the drive path). Started hanging still with the switch on vendor; turned up counter-clockwise by hand;
+#     controller enabled at 4.525 s and stayed enabled. Switch to the observer (angle D term -1.8 * est4) at 20.316 s,
+#     back to vendor at 51.121 s (30.8 s on the observer); times found from the command (the switch adds
+#     -1.8 (est4 - column 9), matched to 3e-8 V). Hands off at the end; the model was stopped at 60 s while balancing.
+#     obs_flag 0 throughout; --compare (default +-2.5 V clip) passes, 4e-8.
+#   run16_balance_obs: observer FROM THE CATCH, 60 s (the file the session notes call run16_balance_obs_fromcatch).
+#     Same obsbal.mdl as run15, Saturation on the observer's command input at +-2.5 V. The angle D switch was on the
+#     observer from before the start to the end: the applied angle D term was -1.8 * est4 from the first enabled sample
+#     (the copied vendor path cancels the vendor's exactly, 3e-8 V). Turned up counter-clockwise by hand; controller
+#     enabled at 3.073 s and stayed enabled; hands off; balanced to the end. obs_flag 0; --compare (+-2.5 V) passes.
+#     ANGLE ZERO: the pendulum was not quite at rest at the start (the angle toggles +-1 count in the first 0.3 s), and
+#     the run balances with the logged angle 14 mrad (0.8 deg) off zero throughout, the cart offset accordingly
+#     (about 3 mm per mrad) and drifting back as the integrators act: read it as an encoder-zero error of about 0.8 deg.

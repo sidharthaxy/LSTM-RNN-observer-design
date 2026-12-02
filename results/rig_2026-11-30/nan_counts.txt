@@ -1,0 +1,2 @@
+first NaN row 26 Nov: 62
+30 Nov samples 480009, |8u/0.05| in [44,64): 16387, >= 64: 4809

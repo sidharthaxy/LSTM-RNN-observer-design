@@ -1,0 +1,38 @@
+run15: 60001 rows, 60.000 s, step 1.000-1.000 ms, NaN 0, obs_flag nonzero 0
+catch (enable) at 4.525 s; enable edges 1; started still: angle moved 0.0000 rad in the first second
+switch to observer at 20.316 s (15.8 s after the catch), back to vendor at 51.121 s (30.8 s on the observer); edges found: 2
+  command - vendor law: while on, equals -1.8 (est4 - col 9) to 2.8e-08 V; while off (after the catch) |.| <= 6.5e-08 V
+port test (command clipped to +-2.5 V): PASS, max |live - Python| [6.28e-11 5.77e-10 8.20e-09 4.13e-08], sign ties 0
+
+ANGLE
+                         section  length [s]  angle mean [mrad]  angle wobble std [mrad]  angle peak |dev from mean| [mrad]  angle peak-to-peak [counts]  angle fast wobble >1 Hz std [mrad]  angle slow <1 Hz std [mrad]  angle rate RMS [mrad/s]  angle dominant freq [Hz]
+            run15 vendor before        12.3               2.13                     6.45                               14.4                            8                                   2                         6.03                     28.2                     0.325
+                 run15 observer        29.3               1.17                     3.79                               10.4                            6                                3.07                         1.86                     46.2                     0.239
+             run15 vendor after        7.68              0.759                     5.49                               11.5                            7                                1.93                         4.95                     25.2                      0.26
+       run15 observer, 1st half        14.4               1.23                     3.59                               10.4                            6                                 2.7                            2                     40.5                      2.71
+       run15 observer, 2nd half        14.9               1.12                     3.97                               10.3                            6                                 3.4                          1.7                     51.2                      2.55
+run14 vendor (shadow), 6-29.8 s        23.8              -1.87                     6.25                               13.5                            8                                1.93                         5.79                     25.4                     0.294
+         run13 vendor, 6-29.8 s        23.8               1.24                     6.42                               14.1                            9                                2.09                         5.94                     28.3                     0.294
+
+CART AND COMMAND
+                         section  cart mean [mm]  cart std [mm]  cart peak-to-peak [mm]  cart velocity RMS [mm/s]  cart dominant freq [Hz]  command std [V]  command peak |u| [V]  command >10 Hz RMS [mV]  command step RMS [mV/ms]  angle D term >10 Hz RMS [mV]
+            run15 vendor before            3.58           19.1                    63.6                      37.1                    0.325            0.236                 0.718                      173                      21.9                           175
+                 run15 observer            1.05           7.39                    38.7                      19.6                    0.239           0.0739                 0.268                       18                      9.23                          5.07
+             run15 vendor after           -1.18           16.5                    51.3                      31.8                     0.26            0.242                 0.731                      179                      22.3                           183
+       run15 observer, 1st half             0.7           7.92                    38.7                        19                    0.208           0.0731                 0.268                     17.9                      8.84                          5.01
+       run15 observer, 2nd half            1.39           6.82                    25.1                      20.2                    0.201           0.0747                 0.266                     18.1                      9.59                          5.12
+run14 vendor (shadow), 6-29.8 s           -2.95           18.8                    60.1                      35.7                    0.294            0.239                 0.702                      175                      21.8                           177
+         run13 vendor, 6-29.8 s            2.74           19.4                    61.1                      36.8                    0.294            0.246                 0.706                      184                      22.8                           187
+
+FLIPS
+           flip  t [s]  switch output at the flip [V]  command jump at the flip [V]  typical sample-to-sample |du| before [V]  angle peak |dev| 2 s before [mrad]  angle peak |dev| 2 s after [mrad]  cart peak |dev| 2 s after [mm]  command >10 Hz RMS 2 s before [mV]  command >10 Hz RMS 2 s after [mV]
+   to observer   20.3                        -0.0211                        0.0222                                   0.00867                                9.16                               18.4                            39.9                                 166                               22.1
+back to vendor   51.1                        -0.0324                       -0.0329                                   0.00145                                7.67                               7.67                            19.2                                21.2                                185
+
+ESTIMATES
+       section  est4 err vs SG [mrad/s]  est4 >10 Hz [mrad/s]  vendor-style rate err vs SG [mrad/s]  vendor-style >10 Hz [mrad/s]  angle residual est3 - angle, mean [mrad]
+vendor before                     39.2                  24.5                                   114                          97.3                                     -48.6
+     observer                     30.3                  2.81                                  80.7                          69.9                                     -53.9
+ vendor after                     40.4                  25.6                                   120                           102                                     -53.3
+
+wrote results/rig_2026-12-02

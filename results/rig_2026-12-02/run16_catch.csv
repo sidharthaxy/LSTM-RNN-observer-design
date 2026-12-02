@@ -1,0 +1,5 @@
+run,angle D at the catch,enable [s],angle rate at the catch [rad/s],observer angle error at the catch [rad],observer rate error at the catch [rad/s],observer rate error < 0.3 rad/s after [s],"command min / max, first 2 s [V]",time beyond +-2.5 V [ms],"cart max |x|, first 2 s [m]",margin to the 0.3 m stop [m],"cart travel, first 2 s [mm]",angle overshoot past upright [mrad],balanced angle level [mrad],settled within 20 mrad of that level after [s]
+run16_balance_obs,observer,3.073,-0.8409795730809929,0.45988260700000005,-0.425670416919007,0.5,-2.58 / 1.96,4,0.0622324219,0.2377675781,88.0546875,-24.5436926,14.073551370315052,1.12
+run15_balance_obs,vendor,4.525,-0.6605681908959498,0.513028169,-0.2461123461040502,0.807,-5.00 / 2.07,40,0.0856171875,0.2143828125,125.45507810000001,-52.155346800000004,0.519083347624604,1.295
+run14_balance_shadow,vendor,4.502,-1.0123052668712096,0.558597432,-0.5558100431287905,0.762,-4.99 / 0.69,26,0.0294785156,0.2705214844,48.5214844,-3.06796158,-1.819812541498333,0.15
+run13_vendor_asis,vendor,3.932,-1.4949196112420546,,,,-5.03 / 1.64,18,0.0379335938,0.2620664062,50.7304688,-21.475731,1.3608677705700953,0.713

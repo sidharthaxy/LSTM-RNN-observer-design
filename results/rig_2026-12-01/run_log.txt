@@ -1,0 +1,53 @@
+run10_damp_k02_dirty_v2 ...
+run10_damp_k02_obs_v2 ...
+run10_damp_k04_dirty_v2 ...
+run10_damp_k04_obs_v2 ...
+run11_largeswing_trial2 ...
+
+port_test
+                     run  rows  largest step [ms]  NaN  obs_flag nonzero  max |live-Python| rate [rad/s]  max |live-Python| x_dot [m/s]  sign ties tie times [s] result
+run10_damp_k02_dirty_v2 40001                  1    0                 0                       7.048e-08                      7.954e-10          1        24.858   PASS
+  run10_damp_k02_obs_v2 40001                  1    0                 0                       7.419e-08                      5.631e-10          0                 PASS
+run10_damp_k04_dirty_v2 40001                  1    0                 0                       8.293e-08                       8.69e-10          0                 PASS
+  run10_damp_k04_obs_v2 40001                  1    0                 0                       4.574e-08                      6.992e-10          0                 PASS
+run11_largeswing_trial2 60001                  1    0                 0                       1.027e-07                      6.839e-10          0                 PASS
+
+control_source
+                     run  K_th                          in control                     fitted gains
+run10_damp_k02_dirty_v2   0.2 from 0.0 s: cart dirty, angle dirty         -1.5, -2, 0.2, -3.88e-12
+  run10_damp_k02_obs_v2   0.2     from 0.0 s: cart obs, angle obs        -1.5, -2, 0.2, -3.096e-12
+run10_damp_k04_dirty_v2   0.4 from 0.0 s: cart dirty, angle dirty        -1.5, -2, 0.4, -1.231e-12
+  run10_damp_k04_obs_v2   0.4     from 0.0 s: cart obs, angle obs        -1.5, -2, 0.4, -1.503e-13
+run11_largeswing_trial2     0              from 0.0 s: cart dirty -1.5, -2, -2.543e-13, -1.874e-12
+
+velocity_scores
+                     run   source  pend err [mrad/s]  pend <10Hz  pend >10Hz  pend lag [ms]  pend gain  cart err [mm/s]  cart <10Hz  cart lag [ms]
+run10_damp_k02_dirty_v2 observer              29.48       29.38       1.981              0      1.002            2.231       1.979              0
+run10_damp_k02_dirty_v2    dirty               61.1       42.33        43.8             12     0.9947            2.774       2.559              6
+  run10_damp_k02_obs_v2 observer              36.23       36.14       1.853              0      1.004            2.381       2.255              1
+  run10_damp_k02_obs_v2    dirty              61.11       42.48       43.65             14     0.9935            2.933       2.699             12
+run10_damp_k04_dirty_v2 observer              32.68       32.54        2.52              0     0.9857            2.726       2.435              0
+run10_damp_k04_dirty_v2    dirty              52.36       26.58       44.75              5     0.9989            3.183        3.01              1
+  run10_damp_k04_obs_v2 observer              41.81       41.74        1.69              0      1.008            5.531       5.444              2
+  run10_damp_k04_obs_v2    dirty              55.11       32.06       44.57             10     0.9965            4.543       4.344             10
+run11_largeswing_trial2 observer              30.87       30.78       1.679             -1      1.002            5.061       4.974              9
+run11_largeswing_trial2    dirty              290.4       286.9       45.23             19     0.9909            5.121       5.006             19
+
+damping
+                     run  K_th  hanging pos [deg]  release [s]  angle at release [deg]  first peak after release [deg]  last peak [deg]  release to < 5 deg [s]  12 -> 5 deg measured [s]  decay rate 12-4 deg [1/s]  cart travel max-min [m]  peak |u| after release [V]  chatter step [mV/ms]  chatter HP10 [mV]  obs err during hand lift, max [rad/s]  obs err > 0.1 rad/s until [s after release]
+run10_damp_k02_dirty_v2   0.2            0.01343        2.093                      26                           23.24            1.785                   12.21                     7.892                      0.103                   0.0425                      0.3546                 9.053              9.039                                 0.3209                                        0.581
+  run10_damp_k02_obs_v2   0.2           0.009625        2.129                   22.49                           20.06            1.957                   14.64                     10.97                    0.07858                  0.02994                      0.3167                0.4964               1.29                                  0.302                                         0.27
+run10_damp_k04_dirty_v2   0.4             0.3165        3.357                   24.12                           19.32             1.28                   7.927                     5.935                      0.171                  0.08036                      0.6041                 15.81              18.08                                 0.3617                                        0.442
+  run10_damp_k04_obs_v2   0.4            0.01507        2.935                   24.95                           19.55            3.721                   8.584                     5.968                    0.09967                  0.07054                      0.5276                0.6895              1.541                                 0.3883                                        0.605
+run11_largeswing_trial2     0             0.3721        3.737                   163.6                           123.1            27.65                     NaN                       NaN                        NaN                  0.07054                      0.5866                 2.047              2.017                                 0.9569                                        1.703
+
+large_swing_by_amplitude
+ swing amplitude [deg]  seconds  observer [mrad/s]  observer, % of rate RMS  dirty [mrad/s]  rate RMS [rad/s]  angle residual [mrad]
+                20-40    34.11              26.85                    1.268           225.9             2.117                  4.912
+                40-60    13.31              28.91                   0.9271           320.9             3.119                  3.574
+                60-90    5.669              40.37                   0.9187           429.1             4.394                  4.958
+               90-125     1.97              61.82                     1.04             498             5.942                  7.153
+
+flag test: {'rows': 20001, 'flag values': {2.0: 20001}, 'estimates constant': True, 'pendulum/cart moved': False}
+
+wrote results/rig_2026-12-01

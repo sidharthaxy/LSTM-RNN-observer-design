@@ -1,0 +1,6 @@
+run,K_th,in control,fitted gains
+run10_damp_k02_dirty_v2,0.2,"from 0.0 s: cart dirty, angle dirty","-1.5, -2, 0.2, -3.88e-12"
+run10_damp_k02_obs_v2,0.2,"from 0.0 s: cart obs, angle obs","-1.5, -2, 0.2, -3.096e-12"
+run10_damp_k04_dirty_v2,0.4,"from 0.0 s: cart dirty, angle dirty","-1.5, -2, 0.4, -1.231e-12"
+run10_damp_k04_obs_v2,0.4,"from 0.0 s: cart obs, angle obs","-1.5, -2, 0.4, -1.503e-13"
+run11_largeswing_trial2,0.0,from 0.0 s: cart dirty,"-1.5, -2, -2.543e-13, -1.874e-12"
