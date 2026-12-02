@@ -1,0 +1,185 @@
+E's friction residual on the rig (pendulum-velocity error, second half, median per run type [rad/s])
+  as published
+type          Free swing  Two-tone  Fading  Mass step  Staircase  Held-out
+variant                                                                   
+E                 0.0102    0.0197  0.0109     0.0155     0.0480    0.1161
+E + residual      0.0078    0.0206  0.0107     0.0160     0.0507    0.1162
+  aligned
+type          Free swing  Two-tone  Fading  Mass step  Staircase  Held-out
+variant                                                                   
+E                 0.0088    0.0195  0.0110     0.0153     0.0484    0.1173
+E + residual      0.0079    0.0209  0.0108     0.0163     0.0525    0.1175
+  staircase and held-out runs, per run, as published
+variant                     E  E + residual
+run                                        
+run3_deadzone_trial1   0.0480        0.0507
+run6_heldout_chirp     0.1022        0.1023
+run6_heldout_multisine 0.1524        0.1536
+run6_heldout_pulse     0.1301        0.1302
+run6_heldout_square    0.0637        0.0639
+  staircase and held-out runs, per run, aligned
+variant                     E  E + residual
+run                                        
+run3_deadzone_trial1   0.0484        0.0525
+run6_heldout_chirp     0.1033        0.1035
+run6_heldout_multisine 0.1533        0.1554
+run6_heldout_pulse     0.1312        0.1315
+run6_heldout_square    0.0644        0.0646
+  residual: cart force RMS [N], pendulum torque RMS [N m] per run
+                   run  residual force RMS cart [N]  residual torque RMS pend [N m]  residual power mean [W]
+ run2_freeswing_trial1                    0.0001898                        0.008739                 0.007865
+ run2_freeswing_trial2                    0.0002375                         0.01242                  0.01588
+ run2_freeswing_trial3                    0.0005461                         0.01462                  0.02207
+  run3_deadzone_trial1                     0.009176                        0.006746                 0.005558
+   run4_twotone_trial1                      0.01358                        0.002939                 0.002787
+   run4_twotone_trial2                      0.02004                        0.004004                 0.005779
+   run4_twotone_trial3                      0.02019                        0.003809                 0.005685
+    run5_fading_trial1                      0.00733                       0.0009989                0.0006552
+    run5_fading_trial2                     0.007335                        0.001001                0.0006564
+    run5_fading_trial3                      0.00738                       0.0009988                0.0006629
+run7_mass_step_twotone                      0.02022                        0.003996                 0.005848
+    run6_heldout_chirp                      0.01626                        0.002957                  0.00362
+run6_heldout_multisine                     0.008952                         0.01455                  0.02262
+    run6_heldout_pulse                       0.0119                         0.00474                 0.003769
+   run6_heldout_square                      0.02059                        0.003365                 0.005528
+  held-out 0.5 s theta NMSE by training run type (median over the trials of each training run's median over the held-out runs)
+type          Fading  Free swing  Held-out  Staircase  Two-tone
+variant                                                        
+E             0.0127         0.5    0.0107     0.0204    0.0145
+E + residual   0.016       0.495    0.0153     0.0273    0.0215
+  free swings, change with the residual, as published: -27 to -17 %
+  free swings, change with the residual, aligned: -14 to -10 %
+  per training run (median over the held-out runs)
+variant                      E  E + residual  ratio
+run                                                
+run2_freeswing_trial1      0.5         0.495  0.989
+run2_freeswing_trial2    0.491         0.484  0.985
+run2_freeswing_trial3    0.527         0.515  0.977
+run3_deadzone_trial1    0.0204        0.0273   1.34
+run4_twotone_trial1     0.0604        0.0705   1.17
+run4_twotone_trial2    0.00812        0.0129    1.6
+run4_twotone_trial3     0.0145        0.0215   1.49
+run5_fading_trial1       0.012        0.0152   1.26
+run5_fading_trial2      0.0131        0.0164   1.25
+run5_fading_trial3      0.0127         0.016   1.26
+run6_heldout_chirp      0.0168        0.0255   1.52
+run6_heldout_multisine   0.011         0.015   1.36
+run6_heldout_pulse      0.0104        0.0156   1.51
+run6_heldout_square    0.00667       0.00919   1.38
+
+LSTM memories and the rig's friction (tests 1-3)
+  cart fit of the recordings (R2 0.861): Coulomb +x 0.429, -x 0.310 m/s2, viscous 0.873 1/s; drop across x_dot = 0 (+-0.01 m/s): 0.756 m/s2
+  1. probe (drop in cart acceleration across x_dot = 0, mean over commands)
+                           drop +-0.01 [m/s2]  drop +-0.005  slope [1/s]
+model run                                                               
+A     run4_twotone_trial1             0.01233      0.006163       0.6216
+      run4_twotone_trial2             0.01217      0.006086        0.621
+      run4_twotone_trial3             0.01272       0.00636       0.6438
+      run5_fading_trial1             0.004934      0.002467       0.2448
+      run5_fading_trial2              0.00494       0.00247       0.2448
+      run5_fading_trial3             0.004932      0.002466       0.2451
+C     run4_twotone_trial1             0.05765       0.02885        2.548
+      run4_twotone_trial2             0.04567       0.02284        2.279
+      run4_twotone_trial3             0.02387       0.01193        1.327
+      run5_fading_trial1              0.00603      0.003019       0.2613
+      run5_fading_trial2            -0.007636     -0.003819      -0.3642
+      run5_fading_trial3             0.003285      0.001639       0.2487
+E     run4_twotone_trial1               1.166        0.7067       0.5077
+      run4_twotone_trial2              0.9759        0.5902       0.9015
+      run4_twotone_trial3               1.003        0.6064       0.9606
+      run5_fading_trial1               0.8517         0.514        1.312
+      run5_fading_trial2               0.8097        0.4884        1.373
+      run5_fading_trial3               0.8771        0.5294        1.303
+     range per model:
+      drop +-0.01 [m/s2]         drop +-0.005         slope [1/s]       
+                     min     max          min     max         min    max
+model                                                                   
+A               0.004932 0.01272     0.002466 0.00636      0.2448 0.6438
+C              -0.007636 0.05765    -0.003819 0.02885     -0.3642  2.548
+E                 0.8097   1.166       0.4884  0.7067      0.5077  1.373
+  2. error split, two-tone runs, median over trials, as published
+               reversing   moving  reversing frac
+channel model                                    
+th_dot  A         0.0289  0.04569           0.026
+        C        0.01741  0.01703           0.026
+        E        0.01931   0.0188           0.026
+x_dot   A        0.01239 0.009561           0.026
+        C       0.007092 0.003331           0.026
+        E       0.003816 0.003281           0.026
+  2. error split, two-tone runs, median over trials, aligned
+               reversing   moving  reversing frac
+channel model                                    
+th_dot  A        0.02953  0.04598           0.026
+        C        0.01755  0.01725           0.026
+        E        0.01641  0.01895           0.026
+x_dot   A        0.01215 0.009711           0.026
+        C       0.006768 0.003314           0.026
+        E       0.003777 0.003213           0.026
+  3. held-out NMSE, median over 4 held-out runs x 6 training runs
+                   one-step NMSE x_ddot  one-step NMSE theta_ddot  0.5 s NMSE theta
+model variant                                                                      
+A     memory held                0.7857                    0.8249            0.6796
+      normal                     0.6617                    0.6221            0.5785
+C     memory held                0.9429                    0.8335            0.5587
+      normal                      1.017                    0.5025            0.3853
+E     normal                     0.4874                    0.1539           0.01273
+
+C's observer with its memory off (test 4): theta_dot RMSE from 5 s on [rad/s]
+  as published: whole run from 5 s
+run                      run3_deadzone_trial1  run4_twotone_trial1  run4_twotone_trial2  run4_twotone_trial3  run6_heldout_pulse
+variant                                                                                                                         
+A                                      0.8025               0.0737               0.0817               0.0817              0.2729
+C                                      0.0723               0.0257               0.0302               0.0281              0.1036
+C, no memory                           0.0635               0.0238               0.0222               0.0212              0.1038
+C, memory frozen at 5 s                0.0671               0.0275               0.0319               0.0288              0.1206
+E                                      0.0717               0.0466               0.0298               0.0331              0.1803
+  as published: at cart starts, two-tone trials 2 / 3
+run                      run4_twotone_trial2  run4_twotone_trial3
+variant                                                          
+A                                     0.0821               0.0885
+C                                     0.0556               0.0524
+C, no memory                          0.0320               0.0314
+C, memory frozen at 5 s               0.0487               0.0490
+E                                     0.0322               0.0376
+  as published: by phase, two-tone trials 2-3 (min, max)
+                           min                             max                         
+phase                      all smooth starting stopping    all smooth starting stopping
+variant                                                                                
+A                       0.0817 0.0791   0.0821   0.0914 0.0817 0.0801   0.0885   0.0951
+C                       0.0281 0.0243   0.0524   0.0213 0.0302 0.0263   0.0556   0.0255
+C, memory frozen at 5 s 0.0288 0.0260   0.0487   0.0259 0.0319 0.0298   0.0490   0.0281
+C, no memory            0.0212 0.0200   0.0314   0.0186 0.0222 0.0210   0.0320   0.0190
+E                       0.0298 0.0305   0.0322   0.0158 0.0331 0.0336   0.0376   0.0176
+  aligned: whole run from 5 s
+run                      run3_deadzone_trial1  run4_twotone_trial1  run4_twotone_trial2  run4_twotone_trial3  run6_heldout_pulse
+variant                                                                                                                         
+A                                      0.8025               0.0744               0.0824               0.0825              0.2746
+C                                      0.0748               0.0261               0.0309               0.0288              0.1060
+C, no memory                           0.0661               0.0243               0.0226               0.0217              0.1060
+C, memory frozen at 5 s                0.0696               0.0280               0.0327               0.0294              0.1228
+E                                      0.0724               0.0473               0.0299               0.0333              0.1820
+  aligned: at cart starts, two-tone trials 2 / 3
+run                      run4_twotone_trial2  run4_twotone_trial3
+variant                                                          
+A                                     0.0853               0.0916
+C                                     0.0578               0.0546
+C, no memory                          0.0341               0.0336
+C, memory frozen at 5 s               0.0510               0.0512
+E                                     0.0294               0.0354
+  aligned: by phase, two-tone trials 2-3 (min, max)
+                           min                             max                         
+phase                      all smooth starting stopping    all smooth starting stopping
+variant                                                                                
+A                       0.0824 0.0796   0.0853   0.0925 0.0825 0.0806   0.0916   0.0962
+C                       0.0288 0.0247   0.0546   0.0213 0.0309 0.0268   0.0578   0.0258
+C, memory frozen at 5 s 0.0294 0.0264   0.0510   0.0254 0.0327 0.0303   0.0512   0.0282
+C, no memory            0.0217 0.0202   0.0336   0.0185 0.0226 0.0212   0.0341   0.0188
+E                       0.0299 0.0308   0.0294   0.0162 0.0333 0.0341   0.0354   0.0180
+  share of samples per phase
+phase                 all  smooth  starting  still  stopping
+run                                                         
+run3_deadzone_trial1  1.0   0.198     0.237  0.436     0.218
+run4_twotone_trial1   1.0   0.794     0.093  0.024     0.098
+run4_twotone_trial2   1.0   0.827     0.097  0.000     0.098
+run4_twotone_trial3   1.0   0.827     0.097  0.000     0.098
+run6_heldout_pulse    1.0   0.139     0.400  0.330     0.291

@@ -376,6 +376,18 @@ python experiments/analyze_balance_obs_run15.py     # balancing with the observe
 python experiments/analyze_balance_obs_run16.py     # the catch on the observer, and its simulation (Figure 32)
 python experiments/run_online_vs_frozen.py          # online vs frozen learning, all models (Figure 33), about 5 min
 
+# Accuracy of the velocity reference itself (§12.4): each recording's angle band-limited to 20 rad/s
+# as a known truth, re-quantized to encoder steps and passed through the reference. About 10 s.
+# Writes results/reference_accuracy/
+python experiments/run_reference_accuracy.py
+
+# Velocity noise above 10 Hz and the chattering ratio against the rig's filter (§12.5.4), on all
+# 14 runs: dirty derivative (tau = 0.02 and 0.05 s) and A-E with the rig settings, seed 0. The same
+# replay also scores lag, bias and position tracking. Every observer is scored both against the
+# sample it was returned at (the README's convention) and against the sample it estimates (1 ms
+# later). About 10 min. Writes results/rig_noise_lag_tracking/
+python experiments/run_rig_noise_lag_tracking.py
+
 # For a NEW recording folder only: write a metadata template into it, then edit it
 python experiments/run_rig_evaluation.py --template > data/<new folder>/metadata.txt
 
@@ -4129,7 +4141,7 @@ The rig has no velocity sensor, so there is no true velocity to score against.
    **Velocity differences between models smaller than these values are ties.** The held-out
    prediction (item 3) needs no velocity reference.
 
-   How the figures were obtained, in a one-off check of 13 Nov 2026 that has no command in the repo:
+   How the figures were obtained (`python experiments/run_reference_accuracy.py`, about 10 s):
    - Each recording's angle, limited to frequencies below 20 rad/s, served as a known truth with an
      exact derivative.
    - That truth was re-quantized to encoder steps and passed through the reference.
@@ -4446,8 +4458,8 @@ scales.
   - **The cart.** While the cart stands still, the filter's cart velocity is exactly zero, and the
     observers add about 2 mm/s above 10 Hz.
   - **Limits.** These are offline replays with the pendulum hanging; inside a balancing loop the
-    result still has to be measured. Both measurements are one-off analyses, of 6 and 13 Nov 2026,
-    with no command in the repo.
+    result was measured later (§12.6). Both measurements come from
+    `python experiments/run_rig_noise_lag_tracking.py`.
 
 **Lag, bias and noise on the rig.** The total velocity error against the reference splits into two
 parts, using a zero-phase 4th-order Butterworth low-pass at 10 Hz:

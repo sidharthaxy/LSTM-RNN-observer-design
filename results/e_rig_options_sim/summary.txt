@@ -1,0 +1,41 @@
+E with its rig settings on S1-S3 (README §11.8), median over 5 seeds
+
+theta_dot RMSE [rad/s], as published
+                              steady S1  steady S2  steady S3  transient S1  transient S2  transient S3  post-step S2
+variant                                                                                                              
+E (simulation settings)          0.0088     0.0175     0.0088        0.0702        0.1048        0.0582        0.0176
++ coupling from the pendulum     0.0088     0.0177     0.0088        0.0702        0.1048        0.0583        0.0173
++ learned gravity scale          0.0086     0.0174     0.0088        0.0702        0.1048        0.0582        0.0176
++ both                           0.0087     0.0176     0.0088        0.0702        0.1048        0.0583        0.0175
++ both, scale started at 2.5     0.0086     0.0176     0.0088        0.0730        0.1607        0.0611        0.0171
+Full rig preset                  0.0087     0.0177     0.0088        0.0704        0.1045        0.0578        0.0163
+
+theta_dot RMSE [rad/s], aligned
+                              steady S1  steady S2  steady S3  transient S1  transient S2  transient S3  post-step S2
+variant                                                                                                              
+E (simulation settings)          0.0087     0.0163     0.0088        0.0707        0.1065        0.0586        0.0167
++ coupling from the pendulum     0.0087     0.0165     0.0088        0.0706        0.1064        0.0587        0.0165
++ learned gravity scale          0.0085     0.0162     0.0088        0.0707        0.1065        0.0586        0.0166
++ both                           0.0085     0.0164     0.0088        0.0706        0.1064        0.0587        0.0166
++ both, scale started at 2.5     0.0085     0.0164     0.0088        0.0737        0.1625        0.0616        0.0162
+Full rig preset                  0.0085     0.0167     0.0088        0.0708        0.1061        0.0581        0.0156
+
+held-out prediction, median over 4 held-out inputs x 5 seeds
+                              one-step NMSE theta_ddot S1  one-step NMSE theta_ddot S2  one-step NMSE theta_ddot S3  0.5 s NMSE theta S1  0.5 s NMSE theta S2  0.5 s NMSE theta S3  one-step NMSE x_ddot S1  one-step NMSE x_ddot S2  one-step NMSE x_ddot S3
+variant                                                                                                                                                                                                                                                      
+E (simulation settings)                            0.0016                        0.002                       0.0032              0.00014              0.00015              0.00025                  7.6e-06                  1.4e-05                  1.3e-05
++ coupling from the pendulum                       0.0049                       0.0053                       0.0025              0.00029              0.00041              0.00026                  3.5e-05                    0.001                  3.2e-05
++ learned gravity scale                            0.0027                      0.00093                       0.0065              0.00025              6.7e-05              0.00076                    1e-05                    8e-06                  2.1e-05
++ both                                             0.0048                       0.0022                         0.01              0.00038               0.0002              0.00074                  2.1e-05                   0.0022                  4.6e-05
++ both, scale started at 2.5                       0.0072                       0.0022                       0.0056              0.00062               0.0002              0.00032                  4.3e-05                   0.0022                  2.2e-05
+Full rig preset                                    0.0041                        0.018                         0.01              0.00031               0.0019              0.00074                  6.6e-05                    0.034                  5.5e-05
+
+learned gravity scale: final value and first re-set time (min-max over scenarios and seeds)
+                              final min  final max  first re-set min [s]  first re-set max [s]
+variant                                                                                       
+E (simulation settings)            5.00       5.00                   NaN                   NaN
++ coupling from the pendulum       5.00       5.00                   NaN                   NaN
++ learned gravity scale            6.02       6.72                  5.45                  8.30
++ both                             6.02       6.72                  5.45                  8.30
++ both, scale started at 2.5       5.81       6.75                  5.40                  6.10
+Full rig preset                    6.02       6.72                  5.45                  8.30
