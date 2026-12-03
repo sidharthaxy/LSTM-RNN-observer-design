@@ -1,0 +1,440 @@
+training, held-out prediction and frozen replays: 102 jobs in 1292 s
+closed loop: 891 simulations in 881 s
+Swing-up training: OFFLINE REPLAYS of rig recordings and SIMULATIONS, not live runs.
+
+1. DATA QUALITY
+recording                                                   run17_swingup_fail1 run17_swingup_trial1 run17_swingup_trial2 run17_swingup_trial3 run18_swingup_nudge
+duration [s]                                                                 25                   60                   60                   60                  60
+dt min [ms]                                                                   1                    1                    1                    1                   1
+dt max [ms]                                                                   1                    1                    1                    1                   1
+NaN                                                                           0                    0                    0                    0                   0
+largest angle step [counts]                                                   4                    4                    4                    4                   4
+angle on the encoder grid                                                  True                 True                 True                 True                True
+largest cart step [counts]                                                   15                   10                   13                   13                  12
+cart min [m]                                                            -0.4005                 -0.2                 -0.2               -0.172             -0.2013
+cart max [m]                                                            0.04867               0.1021                0.119               0.1015              0.1758
+raw angle min [rad]                                                      -1.052               0.2546              -0.1411              -0.1503               0.273
+raw angle max [rad]                                                       5.933                6.421                6.032                6.001               6.455
+command min [V]                                                          -5.906               -3.062               -5.076               -5.147              -3.179
+command max [V]                                                           2.789                4.956                4.043                3.949               5.005
+samples beyond +-2.5 V                                                      160                  174                  228                  233                 268
+caught                                                                     True                 True                 True                 True                True
+catch time [s]                                                            24.45                27.39                 24.9                24.71               25.59
+raw angle at the catch [rad]                                             0.1994                6.084               0.1994               0.1994               6.084
+caught on the side                                                            0                 2 pi                    0                    0                2 pi
+angle rate at the catch [rad/s]                                         -0.2374                0.911               -1.362               -1.198               0.894
+closest approach on earlier swings (to catch - 0.5 s) [rad]              0.3497               0.2546               0.2516               0.2823               0.273
+first swing beyond 90 deg from hanging [s]                                10.49                 10.5                9.929                9.896               9.909
+held to the end                                                           False                 True                 True                 True                True
+in the zone for [s]                                                       0.251                32.61                 35.1                35.29               34.41
+max |wrapped angle| in the zone [rad]                                    0.1994               0.1994               0.1994               0.1994              0.1994
+command peak at the catch [V]                                             5.906                4.956                5.076                5.147               5.005
+left the zone at [s]                                                       24.7                  NaN                  NaN                  NaN                 NaN
+end: cart at [m]                                                        -0.4005                  NaN                  NaN                  NaN                 NaN
+end: wrapped angle [rad]                                                 -1.052                  NaN                  NaN                  NaN                 NaN
+hold fit Kp_th                                                               25                   25                   25                   25                  25
+hold fit Ki_th                                                              0.2                  0.2                  0.2                  0.2                 0.2
+hold fit Kd_th                                                              1.5                  1.5                  1.5                  1.5                 1.5
+hold fit Kp_x                                                                 7                    7                    7                    7                   7
+hold fit Ki_x                                                               0.5                  0.5                  0.5                  0.5                 0.5
+hold fit Kd_x                                                                 4                    4                    4                    4                   4
+hold fit offset [V]                                                   3.395e-07           -3.614e-08            7.838e-10           -2.719e-10          -5.621e-09
+hold fit residual [mV]                                                2.051e-05             0.000281            6.804e-06            7.541e-06            0.000278
+PendStabPD gains residual [mV]                                            402.6                68.01                77.17                72.09               86.52
+hold: angle wobble std, catch + 5 s on [mrad]                               NaN                5.165                4.895                4.986               17.29
+hold: cart std [mm]                                                         NaN                16.75                16.53                16.58               37.93
+hold: command chatter >10 Hz [mV]                                           NaN                141.4                141.3                136.1                 130
+tap 1 onset [s]                                                             NaN                  NaN                  NaN                  NaN               32.51
+tap 1 rate step [rad/s]                                                     NaN                  NaN                  NaN                  NaN             -0.5234
+tap 1: peak |angle| [mrad]                                                  NaN                  NaN                  NaN                  NaN               73.63
+tap 1: peak cart [m]                                                        NaN                  NaN                  NaN                  NaN              0.1012
+tap 1: peak |command| [V]                                                   NaN                  NaN                  NaN                  NaN               1.409
+tap 2 onset [s]                                                             NaN                  NaN                  NaN                  NaN               46.23
+tap 2 rate step [rad/s]                                                     NaN                  NaN                  NaN                  NaN               1.559
+tap 2: peak |angle| [mrad]                                                  NaN                  NaN                  NaN                  NaN               171.8
+tap 2: peak cart [m]                                                        NaN                  NaN                  NaN                  NaN              0.1758
+tap 2: peak |command| [V]                                                   NaN                  NaN                  NaN                  NaN               3.098
+
+2. TRAINING (whole recording, learning from t = 0, empty memory at the start), medians over seeds
+                           bounded  drift from start (rel.)  bound ratio at end  gate open (share of time)  gate first open [s]  memory windows at end  while learning: th_dot RMSE, whole (3 s to end) [mrad/s]  frozen after training: th_dot RMSE, whole (3 s to end) [mrad/s]  while learning: th_dot RMSE, swing-up (3 s to catch) [mrad/s]  while learning: th_dot RMSE, hold (catch + 3 s to end) [mrad/s]  frozen after training: th_dot RMSE, swing-up (3 s to catch) [mrad/s]  frozen after training: th_dot RMSE, hold (catch + 3 s to end) [mrad/s]
+trained on           model                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     
+run17_swingup_fail1  A         5/5                    2.181              0.9645                        NaN                  NaN                    NaN                                                       NaN                                                              NaN                                                           3010                                                              NaN                                                                  1928                                                                     NaN
+                     B         0/5                   0.7705                   1                        NaN                  NaN                    NaN                                                       NaN                                                              NaN                                                           4096                                                              NaN                                                                   NaN                                                                     NaN
+                     C         5/5                    2.861              0.7188                     0.8996                2.599                     48                                                       NaN                                                              NaN                                                          266.2                                                              NaN                                                                 288.5                                                                     NaN
+                     D         1/1                    2.531              0.9832                      0.759                6.099                    300                                                       NaN                                                              NaN                                                           1369                                                              NaN                                                                 572.7                                                                     NaN
+                     E         1/1                    1.698              0.8296                      0.759                6.099                    300                                                       NaN                                                              NaN                                                           1358                                                              NaN                                                                 341.5                                                                     NaN
+run17_swingup_trial1 A         5/5                    2.311              0.9982                        NaN                  NaN                    NaN                                                       NaN                                                              NaN                                                           2870                                                            867.6                                                                  2683                                                                   348.7
+                     B         0/5                   0.7739                   1                        NaN                  NaN                    NaN                                                       NaN                                                              NaN                                                           2688                                                              NaN                                                                   NaN                                                                     NaN
+                     C         5/5                    3.484              0.8705                     0.9567                2.699                     48                                                       NaN                                                              NaN                                                          277.8                                                            45.29                                                                 753.9                                                                   44.68
+                     D         1/1                     2.35              0.8646                      0.895                6.399                    300                                                       NaN                                                              NaN                                                           1320                                                            48.31                                                                 968.9                                                                   45.66
+                     E         1/1                    1.921              0.8373                      0.895                6.399                    300                                                       NaN                                                              NaN                                                           1354                                                            35.76                                                                 59.11                                                                   34.82
+run17_swingup_trial2 A         5/5                    2.307              0.9997                        NaN                  NaN                    NaN                                                       NaN                                                              NaN                                                           2854                                                            848.8                                                                  2455                                                                   180.1
+                     B         0/5                   0.7512                   1                        NaN                  NaN                    NaN                                                       NaN                                                              NaN                                                           4433                                                              NaN                                                                   NaN                                                                     NaN
+                     C         5/5                    3.491              0.8654                     0.9583                2.599                     48                                                       NaN                                                              NaN                                                          285.4                                                            44.83                                                                  1022                                                                    45.4
+                     D         1/1                     2.05                   1                     0.9083                5.599                    300                                                       NaN                                                              NaN                                                           1352                                                            43.76                                                                  1954                                                                   41.07
+                     E         1/1                    2.242                   1                     0.9083                5.599                    300                                                       NaN                                                              NaN                                                           1379                                                            35.75                                                                  65.1                                                                    37.7
+run17_swingup_trial3 A         5/5                     2.32              0.9998                        NaN                  NaN                    NaN                                                       NaN                                                              NaN                                                           2828                                                            832.6                                                                  2692                                                                   153.9
+                     B         0/5                   0.7738                   1                        NaN                  NaN                    NaN                                                       NaN                                                              NaN                                                           4621                                                              NaN                                                                   NaN                                                                     NaN
+                     C         5/5                    3.887              0.9386                     0.9583                2.599                     48                                                       NaN                                                              NaN                                                          278.8                                                            49.42                                                                 952.3                                                                   50.55
+                     D         1/1                    2.049                   1                        0.9                6.099                    300                                                       NaN                                                              NaN                                                           1359                                                            47.98                                                                  1947                                                                   45.18
+                     E         1/1                    2.217                   1                        0.9                6.099                    300                                                       NaN                                                              NaN                                                           1372                                                            35.37                                                                 89.22                                                                   36.92
+run18_swingup_nudge  A         5/5                    2.307              0.9999                        NaN                  NaN                    NaN                                                       NaN                                                              NaN                                                           2989                                                             1033                                                                  2467                                                                   535.2
+                     B         0/5                   0.7768                   1                        NaN                  NaN                    NaN                                                       NaN                                                              NaN                                                           4790                                                              NaN                                                                   NaN                                                                     NaN
+                     C         5/5                    4.133              0.9999                     0.9583                2.599                     48                                                       NaN                                                              NaN                                                          271.8                                                            145.3                                                                 739.7                                                                   107.2
+                     D         1/1                    2.343              0.9116                        0.9                6.099                    300                                                       NaN                                                              NaN                                                           1343                                                            171.1                                                                  1041                                                                   171.9
+                     E         1/1                    2.049              0.9063                        0.9                6.099                    300                                                       NaN                                                              NaN                                                           1371                                                            66.39                                                                 57.58                                                                   66.73
+two-tone             A         5/5                   0.4514              0.5149                        NaN                  NaN                    NaN                                                     82.95                                                            34.68                                                            NaN                                                              NaN                                                                   NaN                                                                     NaN
+                     B         5/5                  0.09882              0.4752                        NaN                  NaN                    NaN                                                     106.6                                                            70.13                                                            NaN                                                              NaN                                                                   NaN                                                                     NaN
+                     C         5/5                   0.7158              0.2881                      0.946                2.799                     48                                                     42.47                                                            17.71                                                            NaN                                                              NaN                                                                   NaN                                                                     NaN
+                     D         1/1                    1.357             0.02841                          0                  NaN                    300                                                     145.7                                                            89.49                                                            NaN                                                              NaN                                                                   NaN                                                                     NaN
+                     E         1/1                    1.444              0.6621                          0                  NaN                    300                                                     61.45                                                            17.19                                                            NaN                                                              NaN                                                                   NaN                                                                     NaN
+
+   D and E: coupling and its identification
+trained on                              two-tone            run17_swingup_fail1            run17_swingup_trial1           run17_swingup_trial2           run17_swingup_trial3           run18_swingup_nudge          
+model                                          D          E                   D          E                    D         E                    D         E                    D         E                   D         E
+m11 const                                  2.441      2.618               2.887      1.821                2.733     3.227                2.897     3.372                2.939     3.251               2.898     3.263
+m11 cos                                  -0.4432  -0.002297             0.06612     0.3715                0.429   0.01825               0.4029   0.02862               0.2805   0.02318              0.3326   0.02172
+m11 sin                                 -0.03209   0.001974              0.0142     0.0301              0.01699 -0.001041              0.04944  0.006889            -0.005771  0.007437             0.02488 -0.002733
+m12 const                               -0.01233   -0.05127            0.006034    0.01156             0.002787  0.001051             0.003219  0.001265             0.003205  0.001031            0.002281 0.0008949
+m12 cos                                  0.01311    0.05438              0.1395    0.09867               0.1099    0.1554               0.1195     0.163               0.1261     0.159              0.1249    0.1568
+m12 sin                                 -0.02408 -0.0004134             0.01056 -0.0003676           -0.0003537   0.00091            0.0006747 0.0004069             0.002083 0.0007802           0.0008073 0.0009385
+m22 const                                 0.1778    0.03392              0.1319    0.03523                0.198   0.04931               0.2003   0.05283               0.1992   0.05258              0.1988   0.04972
+m22 cos                                   0.0222          0             0.00483          0              0.01071         0            0.0005712         0             0.000693         0             0.01217         0
+m22 sin                                 0.001132          0             0.01705          0             -0.01256         0            3.129e-05         0             2.94e-05         0            -0.01141         0
+gravity cos (mgl)                          2.654      1.016               3.097      0.891                3.105     1.478             0.007504     1.554              0.01738     1.515               2.823      1.49
+gravity sin                              0.03177 -0.0002254             -0.1778  -0.002486             -0.01722  0.001363            -0.009891 -0.003067            -0.002723   0.00154             0.01251  0.001665
+m12 at upright, learned                0.0007858   0.003108              0.1456     0.1102               0.1126    0.1564               0.1227    0.1643               0.1293    0.1601              0.1272    0.1577
+m12 at hanging, learned                 -0.02544    -0.1056             -0.1335   -0.08712              -0.1071   -0.1543              -0.1163   -0.1618              -0.1229    -0.158             -0.1227   -0.1559
+ml, rigid form (-m12 at hanging)         0.02544     0.1056              0.1335    0.08712               0.1071    0.1543               0.1163    0.1618               0.1229     0.158              0.1227    0.1559
+ml from gravity (mgl / g)                 0.2706     0.1035              0.3157    0.09083               0.3166    0.1507             0.000765    0.1584             0.001772    0.1544              0.2878    0.1519
+stack information along m12 at upright 0.0004692  0.0004692               357.8      357.8                127.2     127.2                120.1     120.1                116.2     116.2               130.5     130.5
+stack information along m12 at hanging     39.53      39.53                2523       2523                984.7     984.7                 1109      1109                 1181      1181                1146      1146
+gate threshold lambda_bar                 0.0001     0.0001              0.0001     0.0001               0.0001    0.0001               0.0001    0.0001               0.0001    0.0001              0.0001    0.0001
+E's CL weight along m12 at upright           NaN    0.04482                 NaN          1                  NaN    0.9999                  NaN    0.9999                  NaN    0.9999                 NaN    0.9999
+E's CL weight along m12 at hanging           NaN     0.9997                 NaN          1                  NaN         1                  NaN         1                  NaN         1                 NaN         1
+
+   E identified directions: two-tone: 7 of 10; run17_swingup_fail1: 9 of 10; run17_swingup_trial1: 9 of 10; run17_swingup_trial2: 9 of 10; run17_swingup_trial3: 8 of 10; run18_swingup_nudge: 9 of 10
+
+3. HELD-OUT PREDICTION (4 held-out runs of 6 Nov), median over runs and seeds
+                             one-step NMSE x_ddot  one-step NMSE theta_ddot  0.5 s NMSE x  0.5 s NMSE theta
+model  trained on                                                                                          
+A      run17_swingup_fail1                  16.25                     105.1        0.1257             124.3
+       run17_swingup_trial1                 3.978                     134.1       0.05215             18.77
+       run17_swingup_trial2                 7.954                     146.2       0.05646             17.22
+       run17_swingup_trial3                 2.073                     79.36       0.04765             6.607
+       run18_swingup_nudge                  5.907                     110.1       0.06003              8.53
+       two-tone                            0.7203                    0.4774       0.03697            0.5121
+B      two-tone                            0.6982                    0.5681        0.0466            0.5307
+C      run17_swingup_fail1                  40.01                     117.8        0.8536             64.34
+       run17_swingup_trial1                 127.2                     71.87         3.198             78.69
+       run17_swingup_trial2                 24.05                      21.9         1.132             30.08
+       run17_swingup_trial3                 86.69                     28.32         2.806             48.14
+       run18_swingup_nudge                  93.09                     62.34          8.63             86.32
+       two-tone                            0.5177                    0.3222       0.03356            0.2558
+D      run17_swingup_fail1                  0.435                    0.7973      0.003721            0.7675
+       run17_swingup_trial1                0.5309                    0.2599      0.006461            0.2349
+       run17_swingup_trial2                0.6742                     1.124       0.01155             1.504
+       run17_swingup_trial3                0.6292                     1.118       0.00809             1.495
+       run18_swingup_nudge                 0.5071                    0.2691      0.005909            0.2698
+       two-tone                             1.315                    0.3768       0.07841            0.3134
+D-phys run17_swingup_fail1                  0.429                    0.1795      0.003236            0.1413
+       run17_swingup_trial1                0.5298                     0.252      0.006652            0.2308
+       run17_swingup_trial2                0.6743                     1.121       0.01151             1.498
+       run17_swingup_trial3                0.6296                     1.116      0.008099             1.493
+       run18_swingup_nudge                 0.5077                    0.2656      0.006132            0.2665
+       two-tone                              1.31                    0.3493       0.07769            0.2843
+E      run17_swingup_fail1                  2.327                      1.92       0.02485            0.4829
+       run17_swingup_trial1                0.2858                    0.1137      0.001665          0.005214
+       run17_swingup_trial2                0.4584                     0.167       0.00213           0.01089
+       run17_swingup_trial3                0.5343                    0.1879       0.00176          0.008413
+       run18_swingup_nudge                 0.3716                    0.1432      0.001452          0.006012
+       two-tone                            0.3296                    0.1332      0.001602          0.008117
+E-phys run17_swingup_fail1                  2.386                     1.905       0.02529            0.4744
+       run17_swingup_trial1                0.2869                    0.1167      0.001681          0.005779
+       run17_swingup_trial2                0.4566                    0.1603      0.002103          0.008257
+       run17_swingup_trial3                 0.534                    0.1852      0.001757          0.008076
+       run18_swingup_nudge                 0.3724                    0.1444      0.001462          0.006381
+       two-tone                            0.3305                    0.1337      0.001668          0.008273
+
+4. CLOSED LOOP (simulation, vendor PendStabPD, run16's catch, 60 s): balanced / runs
+side                                      as recorded                                                                mirrored                                                         
+motor [N/V]                                      8.0                                 11.0                                8.0                                 11.0                     
+mode                                   from the catch switched in at +10 s from the catch switched in at +10 s from the catch switched in at +10 s from the catch switched in at +10 s
+model  kind                                                                                                                                                                           
+A      trained on run17_swingup_fail1             0/5                  0/5            0/5                  0/5            0/5                  0/5            0/5                  0/5
+       trained on run17_swingup_trial1            0/5                  0/5            0/5                  0/5            0/5                  0/5            0/5                  0/5
+       trained on run17_swingup_trial2            0/5                  0/5            0/5                  0/5            0/5                  0/5            0/5                  0/5
+       trained on run17_swingup_trial3            0/5                  0/5            0/5                  0/5            0/5                  0/5            0/5                  0/5
+       trained on run18_swingup_nudge             0/5                  0/5            0/5                  0/5            0/5                  0/5            0/5                  0/5
+       trained on two-tone                        0/5                  0/5            0/5                  0/5            0/5                  0/5            0/5                  0/5
+B      trained on two-tone                        0/5                  0/5            0/5                  0/5            0/5                  0/5            0/5                  0/5
+C      trained on run17_swingup_fail1             1/5                  2/5            0/5                  0/5            0/5                  1/5            0/5                  0/5
+       trained on run17_swingup_trial1            0/5                  0/5            0/5                  0/5            0/5                  0/5            0/5                  0/5
+       trained on run17_swingup_trial2            1/5                  1/5            0/5                  0/5            0/5                  0/5            0/5                  0/5
+       trained on run17_swingup_trial3            1/5                  1/5            0/5                  0/5            0/5                  0/5            0/5                  0/5
+       trained on run18_swingup_nudge             0/5                  0/5            0/5                  0/5            0/5                  1/5            0/5                  0/5
+       trained on two-tone                        0/5                  0/5            0/5                  0/5            0/5                  0/5            0/5                  0/5
+D      trained on run17_swingup_fail1             0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+       trained on run17_swingup_trial1            0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+       trained on run17_swingup_trial2            0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+       trained on run17_swingup_trial3            0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+       trained on run18_swingup_nudge             0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+       trained on two-tone                        0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+D-phys trained on run17_swingup_fail1             0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+       trained on run17_swingup_trial1            0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+       trained on run17_swingup_trial2            0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+       trained on run17_swingup_trial3            0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+       trained on run18_swingup_nudge             0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+       trained on two-tone                        0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+E      trained on run17_swingup_fail1             1/1                  1/1            1/1                  1/1            1/1                  1/1            0/1                  0/1
+       trained on run17_swingup_trial1            1/1                  1/1            0/1                  1/1            1/1                  1/1            0/1                  1/1
+       trained on run17_swingup_trial2            1/1                  1/1            0/1                  1/1            1/1                  1/1            0/1                  1/1
+       trained on run17_swingup_trial3            1/1                  1/1            0/1                  1/1            1/1                  1/1            0/1                  1/1
+       trained on run18_swingup_nudge             1/1                  1/1            0/1                  1/1            1/1                  1/1            0/1                  1/1
+       trained on two-tone                        0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+E-phys trained on run17_swingup_fail1             1/1                  1/1            1/1                  1/1            1/1                  1/1            1/1                  1/1
+       trained on run17_swingup_trial1            1/1                  1/1            0/1                  1/1            1/1                  1/1            0/1                  1/1
+       trained on run17_swingup_trial2            1/1                  1/1            0/1                  1/1            1/1                  1/1            0/1                  1/1
+       trained on run17_swingup_trial3            1/1                  1/1            0/1                  1/1            1/1                  1/1            0/1                  1/1
+       trained on run18_swingup_nudge             1/1                  1/1            0/1                  1/1            1/1                  1/1            0/1                  1/1
+       trained on two-tone                        1/1                  1/1            0/1                  1/1            1/1                  1/1            0/1                  1/1
+
+   failures: reason counts
+kind                             model   reason                            
+trained on run17_swingup_fail1   A       cart reached the 0.3 m safety stop    14
+                                         pendulum fell (beyond 0.6 rad)        26
+                                 C       cart reached the 0.3 m safety stop    28
+                                         pendulum fell (beyond 0.6 rad)         8
+                                 D       cart reached the 0.3 m safety stop     6
+                                         pendulum fell (beyond 0.6 rad)         2
+                                 D-phys  cart reached the 0.3 m safety stop     6
+                                         pendulum fell (beyond 0.6 rad)         2
+                                 E       cart reached the 0.3 m safety stop     2
+trained on run17_swingup_trial1  A       cart reached the 0.3 m safety stop    17
+                                         pendulum fell (beyond 0.6 rad)        23
+                                 C       cart reached the 0.3 m safety stop    22
+                                         pendulum fell (beyond 0.6 rad)        18
+                                 D       cart reached the 0.3 m safety stop     8
+                                 D-phys  cart reached the 0.3 m safety stop     7
+                                         pendulum fell (beyond 0.6 rad)         1
+                                 E       cart reached the 0.3 m safety stop     2
+                                 E-phys  cart reached the 0.3 m safety stop     2
+trained on run17_swingup_trial2  A       cart reached the 0.3 m safety stop    18
+                                         pendulum fell (beyond 0.6 rad)        22
+                                 C       cart reached the 0.3 m safety stop    22
+                                         pendulum fell (beyond 0.6 rad)        16
+                                 D       cart reached the 0.3 m safety stop     8
+                                 D-phys  cart reached the 0.3 m safety stop     7
+                                         pendulum fell (beyond 0.6 rad)         1
+                                 E       cart reached the 0.3 m safety stop     2
+                                 E-phys  cart reached the 0.3 m safety stop     2
+trained on run17_swingup_trial3  A       cart reached the 0.3 m safety stop    27
+                                         pendulum fell (beyond 0.6 rad)        13
+                                 C       cart reached the 0.3 m safety stop    29
+                                         pendulum fell (beyond 0.6 rad)         9
+                                 D       cart reached the 0.3 m safety stop     7
+                                         pendulum fell (beyond 0.6 rad)         1
+                                 D-phys  cart reached the 0.3 m safety stop     7
+                                         pendulum fell (beyond 0.6 rad)         1
+                                 E       cart reached the 0.3 m safety stop     2
+                                 E-phys  cart reached the 0.3 m safety stop     2
+trained on run18_swingup_nudge   A       cart reached the 0.3 m safety stop    25
+                                         pendulum fell (beyond 0.6 rad)        15
+                                 C       cart reached the 0.3 m safety stop    37
+                                         pendulum fell (beyond 0.6 rad)         2
+                                 D       cart reached the 0.3 m safety stop     8
+                                 D-phys  cart reached the 0.3 m safety stop     7
+                                         pendulum fell (beyond 0.6 rad)         1
+                                 E       cart reached the 0.3 m safety stop     2
+                                 E-phys  cart reached the 0.3 m safety stop     2
+trained on two-tone              A       cart reached the 0.3 m safety stop    38
+                                         pendulum fell (beyond 0.6 rad)         2
+                                 B       cart reached the 0.3 m safety stop    40
+                                 C       cart reached the 0.3 m safety stop    39
+                                         pendulum fell (beyond 0.6 rad)         1
+                                 D       cart reached the 0.3 m safety stop     7
+                                         pendulum fell (beyond 0.6 rad)         1
+                                 D-phys  cart reached the 0.3 m safety stop     8
+                                 E       cart reached the 0.3 m safety stop     3
+                                         pendulum fell (beyond 0.6 rad)         5
+                                 E-phys  cart reached the 0.3 m safety stop     2
+
+   balanced cases, medians
+                                                                                     angle wobble std, last 30 s [mrad]  cart std, last 30 s [mm]  controller command chatter >10 Hz, last 30 s [mV]  controller command peak |u|, before the 2.5 V clip [V]  observer rate error RMS, last 30 s [mrad/s]
+kind                            model  side        motor [N/V] mode                                                                                                                                                                                                                                      
+trained on run17_swingup_fail1  C      as recorded 8.0         from the catch                                     46.19                     18.36                                              30.53                                                   2.753                                        314.5
+                                                               switched in at +10 s                               29.31                     26.14                                              24.06                                                   4.854                                        197.4
+                                       mirrored    8.0         switched in at +10 s                               5.232                     9.014                                              20.81                                                   4.854                                         50.9
+                                E      as recorded 8.0         from the catch                                      27.4                     10.15                                              23.59                                                   2.681                                        159.5
+                                                               switched in at +10 s                               27.44                     10.16                                              23.63                                                   4.854                                        159.4
+                                                   11.0        from the catch                                     220.8                     87.99                                              42.64                                                    7.13                                        716.6
+                                                               switched in at +10 s                               221.1                     88.16                                              42.78                                                   7.138                                        716.1
+                                       mirrored    8.0         from the catch                                     27.35                     10.16                                              23.32                                                   2.829                                        159.9
+                                                               switched in at +10 s                               27.39                     10.16                                               23.3                                                   4.854                                        159.8
+                                E-phys as recorded 8.0         from the catch                                     23.49                      8.69                                              25.84                                                   2.597                                        146.7
+                                                               switched in at +10 s                               23.48                     8.664                                              25.78                                                   4.854                                        146.7
+                                                   11.0        from the catch                                       152                     56.01                                              30.16                                                   4.472                                        598.3
+                                                               switched in at +10 s                               152.4                     56.19                                              29.91                                                   4.854                                        599.1
+                                       mirrored    8.0         from the catch                                     27.13                     10.12                                              25.11                                                   2.799                                        161.9
+                                                               switched in at +10 s                               27.13                     10.11                                              25.21                                                   4.854                                        161.9
+                                                   11.0        from the catch                                     184.4                     70.35                                              37.23                                                   5.547                                        649.3
+                                                               switched in at +10 s                               184.1                     70.22                                              37.12                                                   5.527                                        649.8
+trained on run17_swingup_trial1 E      as recorded 8.0         from the catch                                     104.2                     37.79                                              27.95                                                   4.965                                        604.1
+                                                               switched in at +10 s                               5.005                     13.82                                              17.54                                                   4.854                                        18.17
+                                                   11.0        switched in at +10 s                               2.841                     6.565                                              21.35                                                   4.854                                        20.69
+                                       mirrored    8.0         from the catch                                     115.5                     42.47                                              27.38                                                   5.254                                        650.8
+                                                               switched in at +10 s                               5.705                     16.07                                              17.36                                                   4.854                                        18.74
+                                                   11.0        switched in at +10 s                               2.802                     7.159                                               25.3                                                   4.854                                         13.6
+                                E-phys as recorded 8.0         from the catch                                     109.4                     39.94                                              27.83                                                   5.076                                        630.7
+                                                               switched in at +10 s                               5.154                     13.55                                              17.16                                                   4.854                                        20.33
+                                                   11.0        switched in at +10 s                               2.842                     6.287                                              20.66                                                   4.854                                         21.5
+                                       mirrored    8.0         from the catch                                     121.1                     44.88                                              27.24                                                   5.466                                        683.2
+                                                               switched in at +10 s                               5.582                     15.85                                              17.35                                                   4.854                                        18.74
+                                                   11.0        switched in at +10 s                               2.777                     7.192                                              25.04                                                   4.854                                        13.31
+trained on run17_swingup_trial2 C      as recorded 8.0         from the catch                                     145.3                      55.5                                              42.59                                                   7.813                                         1336
+                                                               switched in at +10 s                               144.9                     55.33                                              42.29                                                   7.562                                         1341
+                                E      as recorded 8.0         from the catch                                     136.6                     51.66                                              28.54                                                    5.92                                        740.4
+                                                               switched in at +10 s                               6.242                     15.23                                              16.21                                                   4.854                                        29.17
+                                                   11.0        switched in at +10 s                               3.472                     7.318                                              21.32                                                   4.854                                        23.55
+                                       mirrored    8.0         from the catch                                     145.1                     55.54                                              29.76                                                   6.279                                          778
+                                                               switched in at +10 s                               6.687                      18.2                                              17.39                                                   4.854                                        27.23
+                                                   11.0        switched in at +10 s                               3.579                     10.24                                              21.84                                                   4.854                                        19.35
+                                E-phys as recorded 8.0         from the catch                                     139.2                     52.85                                              28.41                                                   6.013                                        752.2
+                                                               switched in at +10 s                               6.027                     14.89                                              16.18                                                   4.854                                        27.71
+                                                   11.0        switched in at +10 s                               3.376                     7.636                                              21.23                                                   4.854                                         23.1
+                                       mirrored    8.0         from the catch                                     146.7                     56.28                                              29.61                                                   6.312                                        787.8
+                                                               switched in at +10 s                               6.583                     17.77                                              17.69                                                   4.854                                        27.14
+                                                   11.0        switched in at +10 s                               3.652                      10.1                                              22.65                                                   4.854                                        18.93
+trained on run17_swingup_trial3 C      as recorded 8.0         from the catch                                     187.5                     87.16                                              55.14                                                   10.91                                         1443
+                                                               switched in at +10 s                               126.2                     51.77                                              41.59                                                   8.666                                        894.5
+                                E      as recorded 8.0         from the catch                                     130.8                     49.08                                              28.04                                                   5.562                                        698.8
+                                                               switched in at +10 s                               5.788                     13.37                                              16.27                                                   4.854                                        29.65
+                                                   11.0        switched in at +10 s                               3.443                     6.547                                              15.16                                                   4.854                                        26.24
+                                       mirrored    8.0         from the catch                                     136.9                      51.8                                              28.61                                                   5.839                                        727.1
+                                                               switched in at +10 s                               5.969                     15.87                                              17.93                                                   4.854                                        24.65
+                                                   11.0        switched in at +10 s                               3.198                     9.077                                              23.24                                                   4.854                                         17.3
+                                E-phys as recorded 8.0         from the catch                                     133.3                      50.2                                              28.34                                                   5.634                                        709.2
+                                                               switched in at +10 s                               5.626                     13.52                                              17.03                                                   4.854                                        27.77
+                                                   11.0        switched in at +10 s                               3.334                     6.808                                              19.58                                                   4.854                                        24.18
+                                       mirrored    8.0         from the catch                                     139.4                     52.96                                              28.44                                                   5.941                                        739.9
+                                                               switched in at +10 s                               6.159                     16.71                                              17.26                                                   4.854                                        24.95
+                                                   11.0        switched in at +10 s                               3.182                     9.062                                              22.75                                                   4.854                                        17.38
+trained on run18_swingup_nudge  C      mirrored    8.0         switched in at +10 s                               40.46                     17.99                                              53.45                                                    7.66                                        593.4
+                                E      as recorded 8.0         from the catch                                       108                     39.37                                              27.74                                                   5.024                                        604.9
+                                                               switched in at +10 s                                5.27                     12.83                                              18.04                                                   4.854                                        25.74
+                                                   11.0        switched in at +10 s                               3.129                     6.672                                              23.72                                                   4.854                                        24.04
+                                       mirrored    8.0         from the catch                                     119.3                     44.09                                              27.72                                                   5.343                                        651.3
+                                                               switched in at +10 s                                5.91                     16.15                                               18.5                                                   4.854                                        21.49
+                                                   11.0        switched in at +10 s                               2.902                     8.554                                              25.18                                                   4.854                                        15.31
+                                E-phys as recorded 8.0         from the catch                                     110.1                     40.23                                              27.67                                                   5.043                                          615
+                                                               switched in at +10 s                               5.255                     13.13                                              17.91                                                   4.854                                        24.81
+                                                   11.0        switched in at +10 s                               3.158                     6.469                                              24.18                                                   4.854                                        24.73
+                                       mirrored    8.0         from the catch                                     122.7                     45.55                                               28.2                                                   5.463                                        667.5
+                                                               switched in at +10 s                                5.84                     15.77                                              18.64                                                   4.854                                        21.56
+                                                   11.0        switched in at +10 s                               2.874                     8.621                                               25.4                                                   4.854                                        15.04
+trained on two-tone             E-phys as recorded 8.0         from the catch                                     2.927                     10.08                                              15.11                                                   2.574                                        18.28
+                                                               switched in at +10 s                               2.976                     9.486                                              18.97                                                   4.854                                        17.88
+                                                   11.0        switched in at +10 s                               6.186                     2.288                                              19.95                                                   4.854                                        61.04
+                                       mirrored    8.0         from the catch                                     2.535                     7.595                                              22.88                                                   2.698                                        13.54
+                                                               switched in at +10 s                               2.575                     7.502                                              22.87                                                   4.854                                        13.49
+                                                   11.0        switched in at +10 s                               2.576                     3.014                                              20.83                                                   4.854                                        19.74
+
+5a. TAPS, SHADOW: frozen models replayed on run18, angle-rate error (aligned), medians over seeds
+                                                 quiet hold (catch + 3 s to tap 1 - 1 s) [mrad/s]  tap 1: RMS 0-3 s [mrad/s]  tap 1: peak [mrad/s]  tap 2: RMS 0-3 s [mrad/s]  tap 2: peak [mrad/s]
+model                      trained on                                                                                                                                                              
+A                          run17_swingup_fail1                                              309.9                       1405                  4745                       3331                  9171
+                           run17_swingup_trial1                                             328.6                      980.8                  4112                       2438                  7531
+                           run17_swingup_trial2                                             57.77                      354.6                  1174                      926.6                  2552
+                           run17_swingup_trial3                                             43.32                      246.2                 999.2                      881.3                  2659
+                           run18_swingup_nudge                                              168.9                      685.5                  1887                       1342                  4261
+                           two-tone                                                         37.95                      206.5                 806.8                      616.9                  1891
+B                          two-tone                                                         42.43                      203.2                 742.6                      609.6                  1766
+C                          run17_swingup_fail1                                              55.41                      295.7                  1282                      671.4                  2453
+                           run17_swingup_trial1                                             35.79                      200.8                   745                        625                  2156
+                           run17_swingup_trial2                                             55.38                      334.1                  1096                      740.7                  2799
+                           run17_swingup_trial3                                             45.97                        355                  1352                      930.8                  3269
+                           run18_swingup_nudge                                              42.08                      135.1                 434.7                      258.4                 672.7
+                           two-tone                                                         38.27                      208.3                 816.3                        637                  1974
+D                          run17_swingup_fail1                                              28.07                      131.4                 542.6                      395.9                  1271
+                           run17_swingup_trial1                                             36.45                      174.1                 705.6                      518.3                  1654
+                           run17_swingup_trial2                                             35.34                      164.4                 623.2                      491.6                  1453
+                           run17_swingup_trial3                                             35.17                        161                 605.8                      479.4                  1410
+                           run18_swingup_nudge                                              36.12                        169                 681.4                      503.5                  1592
+                           two-tone                                                         42.33                      209.8                 856.9                      625.3                  2037
+D-phys                     run17_swingup_fail1                                              31.76                      134.5                 556.6                      395.4                  1286
+                           run17_swingup_trial1                                             35.44                      163.7                 660.3                      479.4                  1527
+                           run17_swingup_trial2                                             34.54                      158.1                 586.8                      466.7                  1361
+                           run17_swingup_trial3                                             34.42                      156.4                 578.5                      463.1                  1351
+                           run18_swingup_nudge                                              34.42                      157.7                 627.6                      465.8                  1469
+                           two-tone                                                         40.76                      201.4                 830.2                      596.7                  1959
+E                          run17_swingup_fail1                                              39.27                      86.23                 411.2                      339.1                  1282
+                           run17_swingup_trial1                                             38.84                      51.24                 312.4                      175.8                 893.3
+                           run17_swingup_trial2                                             43.37                      48.13                 282.9                      158.5                 823.7
+                           run17_swingup_trial3                                             43.65                         52                 292.3                      164.3                 847.9
+                           run18_swingup_nudge                                               43.7                      52.39                 311.2                      172.8                 883.2
+                           two-tone                                                         41.45                      208.1                   890                      615.7                  2142
+E-phys                     run17_swingup_fail1                                               44.3                      107.1                 540.9                      414.8                  1572
+                           run17_swingup_trial1                                             38.51                       50.7                 309.1                      174.5                 887.5
+                           run17_swingup_trial2                                             43.76                      48.15                 282.8                      158.8                 826.9
+                           run17_swingup_trial3                                             43.49                       51.4                 289.6                      163.8                 844.6
+                           run18_swingup_nudge                                              43.31                      52.07                 310.5                      172.3                 880.1
+                           two-tone                                                         40.64                      68.85                 397.7                      235.4                  1083
+vendor filtered derivative -                                                                111.9                      89.74                 268.2                      119.6                 518.4
+
+5b. TAPS, CLOSED LOOP (simulation, 8 N/V, switched in at +10 s, kicks at +20 s and +34 s): balanced / runs
+side                                   as recorded mirrored
+model  kind                                                
+A      trained on run17_swingup_fail1          0/5      0/5
+       trained on run17_swingup_trial1         0/5      0/5
+       trained on run17_swingup_trial2         0/5      0/5
+       trained on run17_swingup_trial3         0/5      0/5
+       trained on run18_swingup_nudge          0/5      0/5
+       trained on two-tone                     0/5      0/5
+B      trained on two-tone                     0/5      0/5
+C      trained on run17_swingup_fail1          0/5      0/5
+       trained on run17_swingup_trial1         0/5      0/5
+       trained on run17_swingup_trial2         0/5      0/5
+       trained on run17_swingup_trial3         0/5      0/5
+       trained on run18_swingup_nudge          0/5      0/5
+       trained on two-tone                     0/5      0/5
+D      trained on run17_swingup_fail1          0/1      0/1
+       trained on run17_swingup_trial1         0/1      0/1
+       trained on run17_swingup_trial2         0/1      0/1
+       trained on run17_swingup_trial3         0/1      0/1
+       trained on run18_swingup_nudge          0/1      0/1
+       trained on two-tone                     0/1      0/1
+D-phys trained on run17_swingup_fail1          0/1      0/1
+       trained on run17_swingup_trial1         0/1      0/1
+       trained on run17_swingup_trial2         0/1      0/1
+       trained on run17_swingup_trial3         0/1      0/1
+       trained on run18_swingup_nudge          0/1      0/1
+       trained on two-tone                     0/1      0/1
+E      trained on run17_swingup_fail1          0/1      1/1
+       trained on run17_swingup_trial1         1/1      1/1
+       trained on run17_swingup_trial2         0/1      0/1
+       trained on run17_swingup_trial3         0/1      0/1
+       trained on run18_swingup_nudge          1/1      1/1
+       trained on two-tone                     0/1      0/1
+E-phys trained on run17_swingup_fail1          0/1      0/1
+       trained on run17_swingup_trial1         1/1      1/1
+       trained on run17_swingup_trial2         0/1      0/1
+       trained on run17_swingup_trial3         0/1      0/1
+       trained on run18_swingup_nudge          1/1      1/1
+       trained on two-tone                     1/1      1/1
+vendor vendor                                  1/1      NaN
+
+                                                    tap 1: peak |angle| [mrad]  tap 1: peak |x| [m]  tap 1: back within 15 mrad after [s]  tap 2: peak |angle| [mrad]  tap 2: peak |x| [m]  tap 2: back within 15 mrad after [s]
+kind                            model  side                                                                                                                                                                                     
+trained on run17_swingup_fail1  E      mirrored                          110.2               0.1002                                   NaN                       295.7               0.2606                                   NaN
+trained on run17_swingup_trial1 E      as recorded                       109.1              0.09979                                 1.976                       349.3               0.2686                                   NaN
+                                       mirrored                          104.8              0.09276                                 1.625                       347.2               0.2677                                   NaN
+                                E-phys as recorded                       106.1               0.1025                                 2.693                       353.3               0.2701                                   NaN
+                                       mirrored                            105              0.09174                                 2.019                       353.4               0.2697                                   NaN
+trained on run18_swingup_nudge  E      as recorded                       105.4              0.09718                                 2.654                       357.8                0.277                                   NaN
+                                       mirrored                          105.3              0.09475                                 1.251                       347.6               0.2629                                   NaN
+                                E-phys as recorded                         110               0.1007                                 1.121                       358.4               0.2767                                   NaN
+                                       mirrored                          109.8              0.09632                                 1.668                       347.5               0.2656                                   NaN
+trained on two-tone             E-phys as recorded                       92.15              0.07502                                  0.86                       317.9               0.2788                                 2.232
+                                       mirrored                          91.94              0.08096                                 0.824                       316.7               0.2817                                 2.264
+vendor                          vendor as recorded                       57.95              0.07528                                 1.055                       191.4               0.1909                                 2.676
+

@@ -26,6 +26,7 @@
 | `obsrec.mdl` | The recording model of 6 Nov. The Feedback encoder and DAC blocks, the cart-centring loop (2.03 s + 1.5)/(0.02 s + 1) on (0 − x), the excitation from the workspace, and a To Workspace logger. No observer. | `data/rig/` (runs 1–7) |
 | `obsloop.mdl` | A copy of `obsrec` with the observer and a closed hanging loop. | `data/rig_2026-11-26`, `-11-30`, `-12-01` (runs 8–12) |
 | `obsbal.mdl` | A copy of the vendor's balancing model PendStabPD with the observer. | `data/rig_2026-12-01/run13`, `data/rig_2026-12-02` (runs 14–16) |
+| `swingrec.mdl` | A copy of the vendor's swing-up and hold model SwingHoldPendulumExtra, with logging added. No observer. | `data/rig_2026-12-03` (runs 17–18) |
 
 **obsloop's loop:** u = u_exc + 1.5 (x_des − x) − 2.0 v_x + K_θ w_θ.
 
@@ -33,6 +34,20 @@
 subsystem active while |θ| ≤ 0.2 rad, with a safety stop at |x| > 0.3 m.
 - The cart position gain is 8 V/m as identified from the logs; the mask shows 3.
 - Each D path is gain → du/dt → 1e4/(s² + 70.7 s + 1e4).
+
+**swingrec's controllers (vendor; gains from the masks, confirmed exactly by fits to the logs):**
+- **Hold**, active in the stabilisation zone (wrapped angle within 0.2 rad of upright, on either the 0
+  or the 2π side): u = −25 θ − 0.2 ∫θ − 1.5 θ̇_f + 7 x + 0.5 ∫x + 4 ẋ_f. This is PendStabPD's structure
+  with different gains (PendStabPD: −25, −0.1, −1.8, +8, +0.3, +4). The integrators and D filters
+  restart each time the hold enables.
+- **Swing-up**, outside the zone: an initial 0.15 V push, then a voltage that depends on the angle
+  with its sign switched by the filtered angular velocity and by whether the pendulum is above or below
+  horizontal (energy pumping), plus a cart PID of 0.5 / 0.05 / 0.
+- **Safety:** the run stops at |x| > 0.4 m.
+- **Logging:** a Mux of cart position, angle, command and the zone flag (through a Data Type
+  Conversion) into `simout`. `export_run(name, simout.time, simout.signals.values, [1 2 3])` writes
+  only the first three, so **the zone flag is not in the CSVs** of runs 17–18. To keep it, export
+  column 4 as well.
 
 ## How the observer is wired (`obsloop`, `obsbal`)
 
@@ -76,7 +91,7 @@ set at ▶, and upright is defined by it.
 
 ## Vendor-derived content
 
-All three models contain, copied in full, Feedback Instruments' blocks:
+All four models contain, copied in full, Feedback Instruments' blocks:
 - **The "Feedback Encoder Block":** a masked subsystem that reads the PCI-1711 digital I/O (latch,
   byte reads, counts → metres and radians). Its mask is titled "PCI1711 Lab I/O Board, Feedback
   Encoder".
@@ -91,6 +106,9 @@ Beyond those blocks:
 - **`obsbal.mdl`:** a copy of the vendor's PendStabPD. Its Enabled-subsystem logic, the two "PID
   Controller with D part filter" blocks, the pendulum velocity filter, and the Compare-To-Constant and
   Stop Simulation safety are all vendor-designed.
+- **`swingrec.mdl`:** a copy of the vendor's SwingHoldPendulumExtra, entirely vendor-designed except the
+  Mux, Data Type Conversion and To Workspace logging. Its `Creator` field holds the original author's
+  account name.
 
 **Ours:**
 - the Embedded MATLAB observer block (the code of `scripts/rig/obs_step.m`);

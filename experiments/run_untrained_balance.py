@@ -202,23 +202,52 @@ def replay_job(args: Tuple[str, str, str, int, bytes | None]) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------- test 2: closed loop
-def closed_loop_job(args: Tuple[str, str, int, float, str, bytes | None]) -> Dict[str, Any]:
-    """model 'vendor' runs the vendor derivative alone; kind: 'untrained (a)', 'untrained (b)',
-    'trained frozen'; mode: 'from the catch' or 'switched in at +T s' (vendor derivative before T)."""
-    model, kind, seed, npv, mode, blob = args
+def mirror_state(s: np.ndarray) -> np.ndarray:
+    return np.array([-s[0], -s[1], 2 * np.pi - s[2], -s[3]])
+
+
+class Mirrored:
+    """An observer run in the mirror image, (x, theta, u) -> (-x, 2 pi - theta, -u), a symmetry of the rigid
+    cart-pendulum: it sees the upright on the other side of the angle (0 instead of 2 pi), and its estimates
+    are mirrored back. Used for the black-box observers, whose input is the angle itself."""
+
+    def __init__(self, obs: Any) -> None:
+        self.obs = obs
+
+    def update(self, y: np.ndarray, u: float, dt: float) -> np.ndarray:
+        return mirror_state(self.obs.update(np.array([-y[0], 2 * np.pi - y[1]]), -u, dt))
+
+    def reset(self, x0: np.ndarray, **kw: Any) -> None:
+        self.obs.reset(mirror_state(x0), **kw)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.obs, name)
+
+
+def closed_loop_job(args: Tuple[Any, ...]) -> Dict[str, Any]:
+    """args = (model, kind, seed, motor N/V, mode, pickled observer or None[, mirrored]). model 'vendor' runs
+    the vendor derivative alone; kind: 'untrained (a)', 'untrained (b)', 'trained frozen' (or any label for a
+    frozen observer given as a blob); mode: 'from the catch' or 'switched in at +T s' (vendor derivative before T)."""
+    model, kind, seed, npv, mode, blob = args[:6]
+    mirrored = bool(args[6]) if len(args) > 6 else False
+    kicks = tuple(args[7]) if len(args) > 7 else ()     # (time after the catch [s], step of the vendor angle rate [rad/s])
+    kick_k = {int(round(tk / DT)): dw for tk, dw in kicks}
     t0 = time.time()
     t_sw = 0.0 if mode == "from the catch" else float(mode.split("+")[1].split(" ")[0]) if "+" in mode else np.inf
     R = load_run("run16_balance_obs")
     meas, u_rec, k0 = R["meas"], R["u"], R["k0"]
     z = np.asarray(R16.catch_state(RUNS["run16_balance_obs"] / "run16_balance_obs.csv")["z"], dtype=float)
     row: Dict[str, Any] = {"test": "closed loop", "model": model, "kind": kind, "seed": seed, "motor [N/V]": npv, "mode": mode}
+    if mirrored:
+        row["mirrored"] = True
     obs, last = None, None
     theta0 = theta_catch = np.zeros(1)
     if model != "vendor":
-        if kind == "trained frozen":
-            assert blob is not None
+        if blob is not None:
             obs = pickle.loads(blob)
             set_learning(obs, False)
+            if mirrored:
+                obs = Mirrored(obs)
             obs.reset(np.array([meas[0, 0], 0.0, meas[0, 1], 0.0]), reset_weights=False)
         else:
             obs = untrained(model, R["data"], seed)
@@ -270,12 +299,23 @@ def closed_loop_job(args: Tuple[str, str, int, float, str, bytes | None]) -> Dic
         if obs is not None:
             last = obs.update(np.array([xm, 2 * np.pi - th_v]), N_PER_V * u_dac, DT)   # the observer assumes 8 N/V
         z = z + (DT / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+        if k in kick_k:
+            z[3] -= kick_k[k]                       # a tap: the vendor angle (-z[2]) rate steps by dw
         if not np.all(np.isfinite(z)) or abs(z[2]) > 0.6 or abs(z[0]) > 0.3:
             fail_k = k
             reason = "cart reached the 0.3 m safety stop" if np.isfinite(z[0]) and abs(z[0]) > 0.3 else "pendulum fell (beyond 0.6 rad)"
             break
     n = N if fail_k is None else fail_k + 1
     row["balanced 60 s"] = fail_k is None
+    for i, (tk, dw) in enumerate(kicks, 1):
+        k_t = int(round(tk / DT))
+        row[f"tap {i} at [s]"], row[f"tap {i} rate step [rad/s]"] = tk, dw
+        if k_t < n:
+            seg = np.abs(ths[k_t:min(n, k_t + 10000)])
+            row[f"tap {i}: peak |angle| [mrad]"] = 1e3 * float(seg.max())
+            row[f"tap {i}: peak |x| [m]"] = float(np.abs(xs[k_t:min(n, k_t + 10000)]).max())
+            back = next((j for j in range(int(np.argmax(seg)), len(seg) - 1000) if seg[j:j + 1000].max() < 0.015), None)
+            row[f"tap {i}: back within 15 mrad after [s]"] = float(back * DT) if back is not None else np.nan
     row["failed at, from the catch [s]"] = float(fail_k * DT) if fail_k is not None else np.nan
     row["reason"] = reason
     if fail_k is not None:
@@ -293,7 +333,7 @@ def closed_loop_job(args: Tuple[str, str, int, float, str, bytes | None]) -> Dic
     if obs is not None:
         row["drift from start (rel.)"] = float(np.linalg.norm(obs.theta - theta0)) / max(float(np.linalg.norm(theta0)), 1e-12)
         row["drift after the catch (rel.)"] = float(np.linalg.norm(obs.theta - theta_catch)) / max(float(np.linalg.norm(theta_catch)), 1e-12)
-        row["max bound ratio at end"] = bound_ratio(obs)
+        row["max bound ratio at end"] = bound_ratio(obs.obs if isinstance(obs, Mirrored) else obs)
     row["seconds"] = time.time() - t0
     return row
 
