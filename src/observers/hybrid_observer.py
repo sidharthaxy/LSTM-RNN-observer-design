@@ -44,7 +44,7 @@ the change detector.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Tuple, cast
+from typing import Dict, List, Literal, Tuple, cast
 import numpy as np
 
 from src.adaptation.jacobian_engine import (
@@ -69,6 +69,18 @@ class HybridObserverConfig(PIICLObserverConfig):
                                              # actuated rows (default: the coupling from the actuated rows)
     coupling_min_information: float | None = None   # switch to it once the unactuated stack's information along
                                                     # the coupling reaches this (None: lambda_damp)
+    hold_coupling_in_actuated: bool = True   # when coupling_from_unactuated is True and stack_U is not ready,
+                                             # condition actuated CL on the current coupling rather than overwriting it
+
+    # Cold-start gain scheduling on gamma_inst (bounded, non-negative, per-stack)
+    inst_schedule: Literal["none", "info_ratio", "trace"] = "info_ratio"
+    gamma_inst_min: float = 0.0             # minimum instantaneous gain (in config units, scaled with gamma_inst)
+    inst_schedule_power: float = 1.0        # exponent q in s_r^q for info_ratio
+    inst_trace_tau_A: float = 10.0          # tau_{Omega,A} for trace scheduling
+    inst_trace_tau_U: float = 10.0          # tau_{Omega,U} for trace scheduling
+    inst_info_continuous: bool = False      # compute s_r / tr(Omega_r) once len(stack) >= 1 (even before cl_min_windows)
+    regressor_norm_nu: float = 0.0          # Ioannou-Sun regressor normalization: g / (1 + nu * ||Y||_F^2)
+    weak_prior_leakage: float = 0.0         # sigma_w [1/s] on non-cart-inertia weak directions
 
     # Optional residual: Approach B's dissipative friction LSTM (no measurable effect in simulation)
     residual: bool = False
@@ -189,6 +201,10 @@ class HybridObserver(PIICLObserver):
         self._hkey: Tuple[int, ...] | None = None
         self._A: Tuple[np.ndarray, np.ndarray] | None = None
         self._U: List[Tuple[np.ndarray, np.ndarray] | None] = []
+        self._OmA_raw: np.ndarray | None = None
+        self._OmU_raw: List[np.ndarray | None] = []
+        self._sA_raw: float = 0.0
+        self._trA_raw: float = 0.0
         self.coupled_steps = 0            # steps that took the coupling from the unactuated row
 
     def frozen_model(self) -> FrozenHybridModel:
@@ -233,14 +249,109 @@ class HybridObserver(PIICLObserver):
         self._hkey = key
         n_min = self.config.cl_min_windows
         st = self.stack_A
-        self._A = (st.information_matrix(), st.cross_term()) if len(st) >= n_min else None
+        self._OmA_raw = st.information_matrix() if len(st) > 0 else None
+        if self._OmA_raw is not None:
+            w = np.linalg.eigvalsh(self._OmA_raw)
+            lam = self.config.lambda_damp
+            self._sA_raw = float(np.clip(np.mean(w / (w + lam)), 0.0, 1.0))
+            self._trA_raw = max(float(np.sum(w)), 0.0)
+        else:
+            self._sA_raw = 0.0
+            self._trA_raw = 0.0
+        self._A = (self._OmA_raw, st.cross_term()) if (self._OmA_raw is not None and len(st) >= n_min) else None
         self._U = []
+        self._OmU_raw = []
         for u in self.unact:
+            om_u = u.stack.information_matrix() if len(u.stack) > 0 else None
+            self._OmU_raw.append(om_u)
             if len(u.stack) < n_min:
                 self._U.append(None)
                 continue
             R = u.stack.data_matrix()
             self._U.append((R.T @ R, R.T @ u.stack.targets()))
+
+    def _schedule_gain(self, metric: float, tau: float, gamma_min: float, gamma_max: float) -> float:
+        """Map stack information metric (s_r in [0, 1] or tr(Omega_r) >= 0) to bounded [gamma_min, gamma_max]."""
+        cfg = self.config
+        if cfg.inst_schedule == "info_ratio":
+            s_r = float(np.clip(metric, 0.0, 1.0))
+            return gamma_min + (gamma_max - gamma_min) * (s_r ** cfg.inst_schedule_power)
+        if cfg.inst_schedule == "trace":
+            tr = max(metric, 0.0)
+            frac = 1.0 if (tau <= 0.0 and tr > 0.0) else (tr / (tr + tau) if tau > 0.0 else 0.0)
+            return gamma_min + (gamma_max - gamma_min) * frac
+        return gamma_max
+
+    def _row_gains(self, phi: np.ndarray, s_A_override: float | None = None,
+                   s_U_overrides: List[float | None] | None = None) -> Tuple[float, List[float], float]:
+        """Compute bounded (gamma_A, [gamma_U_i, ...], gamma_min_eff) for the current stack state."""
+        cfg = self.config
+        scale = cfg.gravity_scale / self.gravity_scale_now
+        gamma_max = cfg.gamma_inst * scale
+        if cfg.inst_schedule == "none":
+            return gamma_max, [gamma_max] * len(self.unact), gamma_max
+        gamma_min = float(np.clip(cfg.gamma_inst_min * scale, 0.0, gamma_max))
+        self._refresh_stacks()
+        lam = cfg.lambda_damp
+
+        # Actuated row
+        active_A = (self._A is not None) or (cfg.inst_info_continuous and self._OmA_raw is not None)
+        if not active_A:
+            gamma_A = gamma_min
+        elif cfg.inst_schedule == "info_ratio":
+            s_A = self._sA_raw if s_A_override is None else s_A_override
+            gamma_A = self._schedule_gain(s_A, 0.0, gamma_min, gamma_max)
+        else:
+            gamma_A = self._schedule_gain(self._trA_raw, cfg.inst_trace_tau_A, gamma_min, gamma_max)
+
+        # Unactuated rows
+        gammas_U: List[float] = []
+        for idx_u, (u, cached, om_raw) in enumerate(zip(self.unact, self._U, self._OmU_raw)):
+            active_U = (cached is not None) or (cfg.inst_info_continuous and om_raw is not None)
+            if not active_U or phi[u.col_J] <= 0.0:
+                gammas_U.append(gamma_min)
+                continue
+            ov = None if s_U_overrides is None else s_U_overrides[idx_u]
+            if cfg.inst_schedule == "info_ratio":
+                if ov is not None:
+                    s_U = ov
+                else:
+                    assert om_raw is not None
+                    T = self._reduction(u, phi)
+                    w = np.linalg.eigvalsh(T.T @ om_raw @ T)
+                    s_U = float(np.clip(np.mean(w / (w + lam)), 0.0, 1.0))
+                gammas_U.append(self._schedule_gain(s_U, 0.0, gamma_min, gamma_max))
+            else:
+                assert om_raw is not None
+                T = self._reduction(u, phi)
+                tr_U = max(float(np.trace(T.T @ om_raw @ T)), 0.0)
+                gammas_U.append(self._schedule_gain(tr_U, cfg.inst_trace_tau_U, gamma_min, gamma_max))
+        return gamma_A, gammas_U, gamma_min
+
+    def information_ratios(self) -> Dict[str, float]:
+        """Per stack: scalar information ratio s_r = tr(W_{s,r}) / p_r in [0, 1] (0 when stack is not active)."""
+        self._refresh_stacks()
+        lam, out = self.config.lambda_damp, {}
+        phi = self.theta / self.s
+        active_A = (self._A is not None) or (self.config.inst_info_continuous and self._OmA_raw is not None)
+        out["actuated"] = self._sA_raw if active_A else 0.0
+        for u, cached, om_raw in zip(self.unact, self._U, self._OmU_raw):
+            active_U = (cached is not None) or (self.config.inst_info_continuous and om_raw is not None)
+            if not active_U or phi[u.col_J] <= 0.0 or om_raw is None:
+                out[f"row {u.row} (normalized)"] = 0.0
+            else:
+                T = self._reduction(u, phi)
+                w = np.linalg.eigvalsh(T.T @ om_raw @ T)
+                out[f"row {u.row} (normalized)"] = float(np.clip(np.mean(w / (w + lam)), 0.0, 1.0))
+        return out
+
+    def effective_gamma_inst(self) -> Dict[str, float]:
+        """Per stack: effective instantaneous gain gamma_eff,r(Omega_r) (gravity-scaled)."""
+        gamma_A, gammas_U, _ = self._row_gains(self.theta / self.s)
+        out = {"actuated": gamma_A}
+        for u, g_u in zip(self.unact, gammas_U):
+            out[f"row {u.row} (normalized)"] = g_u
+        return out
 
     def information_weights(self) -> Dict[str, np.ndarray]:
         """Per stack: eigenvalues of W_s = Omega (Omega + lambda I)^{-1}, the share given to integral CL."""
@@ -266,7 +377,8 @@ class HybridObserver(PIICLObserver):
         T[u.own, 1 + np.arange(u.own.size)] = 1.0
         return T
 
-    def _coupled_update(self, phi: np.ndarray, grad: np.ndarray, dt: float) -> np.ndarray | None:
+    def _coupled_update(self, phi: np.ndarray, grad: np.ndarray, dt: float,
+                        leak: np.ndarray | None = None) -> np.ndarray | None:
         """
         Blend with the coupling taken from the unactuated row (`coupling_from_unactuated`). With
         p = (phi_N, phi_J, psi): phi_N the actuated-only columns, phi_J the row's leading inertia,
@@ -307,6 +419,10 @@ class HybridObserver(PIICLObserver):
         x = np.concatenate((phi[cA[notsh]], [phi_J]))
         d_x, W_x = damped_step(T.T @ self._A[0] @ T, T.T @ self._A[1], x, lam)
         d_psi, W_psi = damped_step(Om_u, c_u, psi, lam)
+        s_x = 1.0 - float(np.trace(W_x)) / W_x.shape[0]
+        s_psi = 1.0 - float(np.trace(W_psi)) / W_psi.shape[0]
+        gamma_A, gammas_U, gamma_min = self._row_gains(phi, s_A_override=s_x, s_U_overrides=[s_psi])
+        gamma_U = gammas_U[0]
         # instantaneous law on the weak directions of p: map grad to p, project, step
         idx = np.concatenate((cA[notsh], [u.col_J], u.cols))
         n_x = x.size
@@ -317,12 +433,20 @@ class HybridObserver(PIICLObserver):
         g_p = np.linalg.solve(J, grad[idx])
         g_p[:n_x] = W_x @ g_p[:n_x]
         g_p[n_x:] = W_psi @ g_p[n_x:]
+        if leak is not None and np.any(leak != 0.0):
+            l_p = np.linalg.solve(J, leak[idx])
+            l_p[:n_x] = W_x @ l_p[:n_x]
+            l_p[n_x:] = W_psi @ l_p[n_x:]
+            leak_rest = leak
+        else:
+            l_p = np.zeros_like(g_p)
+            leak_rest = None
         rest = np.ones(phi.size, dtype=bool)
         rest[idx] = False
         phi = phi.copy()
-        phi[rest] -= dt * self.gamma_inst() * grad[rest]
-        x = x - dt * self.gamma_inst() * g_p[:n_x] + step * d_x
-        psi = psi - dt * self.gamma_inst() * g_p[n_x:] + step * d_psi
+        phi[rest] -= dt * (gamma_min * grad[rest] + (0.0 if leak_rest is None else leak_rest[rest]))
+        x = x - dt * (gamma_A * g_p[:n_x] + l_p[:n_x]) + step * d_x
+        psi = psi - dt * (gamma_U * g_p[n_x:] + l_p[n_x:]) + step * d_psi
         if x[-1] * self.s[u.col_J] <= cfg.eps_M:          # inadmissible inertia: keep the old scale
             x[-1] = phi_J
         phi[cA[notsh]] = x[:-1]
@@ -330,12 +454,13 @@ class HybridObserver(PIICLObserver):
         phi[u.cols] = x[-1] * psi
         return phi
 
-    def _blended_update(self, phi: np.ndarray, grad: np.ndarray, dt: float) -> np.ndarray:
+    def _blended_update(self, phi: np.ndarray, grad: np.ndarray, dt: float,
+                        leak: np.ndarray | None = None) -> np.ndarray:
         cfg = self.config
         lam = cfg.lambda_damp
         if cfg.coupling_from_unactuated:
             self._refresh_stacks()
-            out = self._coupled_update(phi, grad, dt)
+            out = self._coupled_update(phi, grad, dt, leak=leak)
             if out is not None:
                 self.coupled_steps += 1
                 return out
@@ -343,13 +468,32 @@ class HybridObserver(PIICLObserver):
         step = g / (1.0 + g)
         self._refresh_stacks()
         cA = self.cols_A
+        cl_A_cols = cA
         d_A = None
+        s_A_ov: float | None = None
+        leak_w = np.zeros_like(phi) if leak is None else leak.copy()
         if self._A is not None:
-            d_A, W_w = damped_step(self._A[0], self._A[1], phi[cA], lam)
+            d_A_full, W_w = damped_step(self._A[0], self._A[1], phi[cA], lam)
             grad[cA] = W_w @ grad[cA]
+            if np.any(leak_w[cA] != 0.0):
+                leak_w[cA] = W_w @ leak_w[cA]
+            s_A_ov = 1.0 - float(np.trace(W_w)) / W_w.shape[0]
+            if cfg.coupling_from_unactuated and cfg.hold_coupling_in_actuated and self.unact:
+                pairs = [(int(ia), int(ic)) for u in self.unact for ia, ic in zip(u.shared_in_A, u.cols[u.shared])]
+                sh_in_A = np.array([p[0] for p in pairs], dtype=int)
+                sh_cols = np.array([p[1] for p in pairs], dtype=int)
+                notsh = np.setdiff1d(np.arange(cA.size), sh_in_A)
+                cl_A_cols = cA[notsh]
+                Om_N = self._A[0][np.ix_(notsh, notsh)]
+                c_N = self._A[1][notsh] - self._A[0][np.ix_(notsh, sh_in_A)] @ phi[sh_cols]
+                d_A, _ = damped_step(Om_N, c_N, phi[cl_A_cols], lam)
+            else:
+                d_A = d_A_full
         increments = []
+        s_U_ovs: List[float | None] = []
         for u, cached in zip(self.unact, self._U):
             if cached is None or phi[u.col_J] <= 0.0:
+                s_U_ovs.append(None)
                 continue
             own = u.cols[u.own]
             idx = np.concatenate(([u.col_J], own))
@@ -357,15 +501,24 @@ class HybridObserver(PIICLObserver):
             kappa = 1.0 / phi[u.col_J]
             sol = np.concatenate(([kappa], phi[own] * kappa))
             d_sol, W_w = damped_step(T.T @ cached[0] @ T, T.T @ cached[1], sol, lam)
+            s_U_ovs.append(1.0 - float(np.trace(W_w)) / W_w.shape[0])
             # phi = (1 / kappa, psi / kappa): map the weak-direction projector to phi coordinates
             J = np.eye(sol.size) / kappa
             J[0, 0] = -1.0 / kappa ** 2
             J[1:, 0] = -sol[1:] / kappa ** 2
             grad[idx] = J @ W_w @ np.linalg.solve(J, grad[idx])
+            if np.any(leak_w[idx] != 0.0):
+                leak_w[idx] = J @ W_w @ np.linalg.solve(J, leak_w[idx])
             increments.append((u, own, d_sol))
-        phi = phi - dt * self.gamma_inst() * grad                      # instantaneous law, weak directions
+        gamma_A, gammas_U, gamma_min = self._row_gains(phi, s_A_override=s_A_ov, s_U_overrides=s_U_ovs)
+        gamma_vec = np.full(phi.size, gamma_min)
+        gamma_vec[cA] = gamma_A
+        for u, g_u in zip(self.unact, gammas_U):
+            gamma_vec[u.col_J] = g_u
+            gamma_vec[u.cols[u.own]] = g_u
+        phi = phi - dt * (gamma_vec * grad + leak_w)               # instantaneous law + weak-direction leakage
         if d_A is not None:
-            phi[cA] = phi[cA] + step * d_A                          # integral CL, identified directions
+            phi[cl_A_cols] = phi[cl_A_cols] + step * d_A            # integral CL, identified directions
         for u, own, d_sol in increments:
             if phi[u.col_J] <= 0.0:
                 continue
@@ -406,13 +559,19 @@ class HybridObserver(PIICLObserver):
         if cfg.adapt:
             phi = self.theta / self.s
             grad = self.s * (Y.T @ e)                               # gradient of the kinetic metric
-            if cfg.leakage > 0.0:                                   # projected onto the weak directions below
-                grad = grad + (cfg.leakage / self.gamma_inst()) * self.leak_mask * (phi - self.phi0)
+            if cfg.regressor_norm_nu > 0.0:
+                grad = grad / (1.0 + cfg.regressor_norm_nu * float(np.sum(Y * Y)))
             grad[self.frozen] = 0.0
+            leak = np.zeros_like(phi)
+            if cfg.leakage > 0.0:
+                leak = leak + cfg.leakage * self.leak_mask * (phi - self.phi0)
+            if cfg.weak_prior_leakage > 0.0:
+                leak = leak + cfg.weak_prior_leakage * (1.0 - self.leak_mask) * (phi - self.phi0)
+            leak[self.frozen] = 0.0
             if cfg.cl_enabled and cfg.blend:
-                phi = self._blended_update(phi, grad, dt)
+                phi = self._blended_update(phi, grad, dt, leak=leak)
             else:
-                phi = phi - dt * self.gamma_inst() * grad
+                phi = phi - dt * (self.gamma_inst() * grad + leak)
                 if cfg.cl_enabled:
                     phi_H, mask = self.stack_estimate()             # Approach D: Newton CL behind a rank gate
                     if phi_H is not None:
