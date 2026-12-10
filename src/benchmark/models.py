@@ -85,7 +85,8 @@ def make_observer(name: str, data: Dataset, seed: int, gravity_scale: float | No
                   constant_force: bool = False, command_sign_force: bool = False,
                   inertia_leakage: float = 0.0, inertia_margin: float | None = None,
                   change_detection: bool = True, coupling_from_pendulum: bool = False,
-                  learn_gravity_scale: bool = False, calibration: Dict[str, float] | None = None) -> Observer:
+                  learn_gravity_scale: bool = False, calibration: Dict[str, float] | None = None,
+                  cold_start: bool = False) -> Observer:
     """
     Options for the physics-structured models (ignored by A and C): gravity_scale (D, E), omega^2
     [1/s^2] of the pendulum (None: the simulation default); constant_force, a constant force on
@@ -105,6 +106,7 @@ def make_observer(name: str, data: Dataset, seed: int, gravity_scale: float | No
     model has the term). Zero entries are not set. The calibrated gravity scale reaches D through
     gravity_scale; E keeps learning it from the default (README §12.5.5: starting E at the calibrated
     value skips the parameter restart of its first re-set, and E then fails on the fading runs).
+    cold_start (E only): the cold-start fix (HybridObserverConfig.cold_start); off, E is main's E.
     """
     norm = normalization(data)
     physics: Dict[str, Any] = {} if gravity_scale is None else {"gravity_scale": float(gravity_scale)}
@@ -151,6 +153,8 @@ def make_observer(name: str, data: Dataset, seed: int, gravity_scale: float | No
             extra["eps_M"] = float(inertia_margin)
         if coupling_from_pendulum:
             extra["coupling_from_unactuated"] = True
+        if cold_start:
+            extra["cold_start"] = True
         return HybridObserver(HybridObserverConfig(seed=seed, **physics, **linear, **extra))
     raise KeyError(name)
 

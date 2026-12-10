@@ -42,6 +42,13 @@ from src.rig.rig_data import convert, load_metadata  # noqa: E402
 
 OUT_ROOT = ROOT / "results" / "cold_start_fix" / "suites"
 
+# Suites 1-4 run the experiment scripts' default E: the hook turns the cold-start fix on for every E
+# built here, in the worker processes (re-imported as __mp_main__) and in the suite-2 subprocess.
+HOOK = ROOT / "scripts" / "e_cold_start_on"
+sys.path.insert(0, str(HOOK))
+os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (str(HOOK), os.environ.get("PYTHONPATH", "")) if p)
+import sitecustomize as _e_cold_start_on  # noqa: E402,F401
+
 
 # ------------------------------------------------------------------ Suite 1
 def _load_rig2_bal(name: str) -> Dict[str, Any]:
@@ -278,9 +285,7 @@ def _s2_peak_job(args: Tuple[int, bool]) -> Dict[str, Any]:
     data = TRAINING["S2"](seed)
     obs = make_observer("E", data, seed)
     assert isinstance(obs, HybridObserver)
-    if not after:
-        obs.config.inst_schedule = "none"
-        obs.config.hold_coupling_in_actuated = False
+    obs.config.cold_start = after                           # before: main's E
     obs.reset(np.array([data.meas[0, 0], 0.0, data.meas[0, 1], 0.0]))
     N = len(data.t)
     vel = np.full((N, 2), np.nan)

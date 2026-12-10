@@ -69,10 +69,17 @@ class HybridObserverConfig(PIICLObserverConfig):
                                              # actuated rows (default: the coupling from the actuated rows)
     coupling_min_information: float | None = None   # switch to it once the unactuated stack's information along
                                                     # the coupling reaches this (None: lambda_damp)
+
+    # Cold-start fix. Off by default: E is then exactly the observer on main, and every field below
+    # up to the residual is ignored. On: the instantaneous gain is scheduled on each stack's
+    # information (held at gamma_inst_min = 0 until the stack holds cl_min_windows windows), the
+    # actuated CL holds the coupling while the unactuated row does not pin it, and the leakage
+    # terms act outside the gain (so they still act at zero gain).
+    cold_start: bool = False
     hold_coupling_in_actuated: bool = True   # when coupling_from_unactuated is True and stack_U is not ready,
                                              # condition actuated CL on the current coupling rather than overwriting it
 
-    # Cold-start gain scheduling on gamma_inst (bounded, non-negative, per-stack)
+    # Cold-start gain scheduling on gamma_inst (bounded, non-negative, per-stack; cold_start only)
     inst_schedule: Literal["none", "info_ratio", "trace"] = "info_ratio"
     gamma_inst_min: float = 0.0             # minimum instantaneous gain (in config units, scaled with gamma_inst)
     inst_schedule_power: float = 1.0        # exponent q in s_r^q for info_ratio
@@ -288,7 +295,7 @@ class HybridObserver(PIICLObserver):
         cfg = self.config
         scale = cfg.gravity_scale / self.gravity_scale_now
         gamma_max = cfg.gamma_inst * scale
-        if cfg.inst_schedule == "none":
+        if not cfg.cold_start or cfg.inst_schedule == "none":
             return gamma_max, [gamma_max] * len(self.unact), gamma_max
         gamma_min = float(np.clip(cfg.gamma_inst_min * scale, 0.0, gamma_max))
         self._refresh_stacks()
@@ -419,10 +426,11 @@ class HybridObserver(PIICLObserver):
         x = np.concatenate((phi[cA[notsh]], [phi_J]))
         d_x, W_x = damped_step(T.T @ self._A[0] @ T, T.T @ self._A[1], x, lam)
         d_psi, W_psi = damped_step(Om_u, c_u, psi, lam)
-        s_x = 1.0 - float(np.trace(W_x)) / W_x.shape[0]
-        s_psi = 1.0 - float(np.trace(W_psi)) / W_psi.shape[0]
-        gamma_A, gammas_U, gamma_min = self._row_gains(phi, s_A_override=s_x, s_U_overrides=[s_psi])
-        gamma_U = gammas_U[0]
+        if cfg.cold_start:
+            s_x = 1.0 - float(np.trace(W_x)) / W_x.shape[0]
+            s_psi = 1.0 - float(np.trace(W_psi)) / W_psi.shape[0]
+            gamma_A, gammas_U, gamma_min = self._row_gains(phi, s_A_override=s_x, s_U_overrides=[s_psi])
+            gamma_U = gammas_U[0]
         # instantaneous law on the weak directions of p: map grad to p, project, step
         idx = np.concatenate((cA[notsh], [u.col_J], u.cols))
         n_x = x.size
@@ -444,9 +452,14 @@ class HybridObserver(PIICLObserver):
         rest = np.ones(phi.size, dtype=bool)
         rest[idx] = False
         phi = phi.copy()
-        phi[rest] -= dt * (gamma_min * grad[rest] + (0.0 if leak_rest is None else leak_rest[rest]))
-        x = x - dt * (gamma_A * g_p[:n_x] + l_p[:n_x]) + step * d_x
-        psi = psi - dt * (gamma_U * g_p[n_x:] + l_p[n_x:]) + step * d_psi
+        if cfg.cold_start:
+            phi[rest] -= dt * (gamma_min * grad[rest] + (0.0 if leak_rest is None else leak_rest[rest]))
+            x = x - dt * (gamma_A * g_p[:n_x] + l_p[:n_x]) + step * d_x
+            psi = psi - dt * (gamma_U * g_p[n_x:] + l_p[n_x:]) + step * d_psi
+        else:                                             # main: leakage already folded into grad
+            phi[rest] -= dt * self.gamma_inst() * grad[rest]
+            x = x - dt * self.gamma_inst() * g_p[:n_x] + step * d_x
+            psi = psi - dt * self.gamma_inst() * g_p[n_x:] + step * d_psi
         if x[-1] * self.s[u.col_J] <= cfg.eps_M:          # inadmissible inertia: keep the old scale
             x[-1] = phi_J
         phi[cA[notsh]] = x[:-1]
@@ -478,7 +491,7 @@ class HybridObserver(PIICLObserver):
             if np.any(leak_w[cA] != 0.0):
                 leak_w[cA] = W_w @ leak_w[cA]
             s_A_ov = 1.0 - float(np.trace(W_w)) / W_w.shape[0]
-            if cfg.coupling_from_unactuated and cfg.hold_coupling_in_actuated and self.unact:
+            if cfg.cold_start and cfg.coupling_from_unactuated and cfg.hold_coupling_in_actuated and self.unact:
                 pairs = [(int(ia), int(ic)) for u in self.unact for ia, ic in zip(u.shared_in_A, u.cols[u.shared])]
                 sh_in_A = np.array([p[0] for p in pairs], dtype=int)
                 sh_cols = np.array([p[1] for p in pairs], dtype=int)
@@ -510,13 +523,16 @@ class HybridObserver(PIICLObserver):
             if np.any(leak_w[idx] != 0.0):
                 leak_w[idx] = J @ W_w @ np.linalg.solve(J, leak_w[idx])
             increments.append((u, own, d_sol))
-        gamma_A, gammas_U, gamma_min = self._row_gains(phi, s_A_override=s_A_ov, s_U_overrides=s_U_ovs)
-        gamma_vec = np.full(phi.size, gamma_min)
-        gamma_vec[cA] = gamma_A
-        for u, g_u in zip(self.unact, gammas_U):
-            gamma_vec[u.col_J] = g_u
-            gamma_vec[u.cols[u.own]] = g_u
-        phi = phi - dt * (gamma_vec * grad + leak_w)               # instantaneous law + weak-direction leakage
+        if cfg.cold_start:
+            gamma_A, gammas_U, gamma_min = self._row_gains(phi, s_A_override=s_A_ov, s_U_overrides=s_U_ovs)
+            gamma_vec = np.full(phi.size, gamma_min)
+            gamma_vec[cA] = gamma_A
+            for u, g_u in zip(self.unact, gammas_U):
+                gamma_vec[u.col_J] = g_u
+                gamma_vec[u.cols[u.own]] = g_u
+            phi = phi - dt * (gamma_vec * grad + leak_w)           # instantaneous law + weak-direction leakage
+        else:
+            phi = phi - dt * self.gamma_inst() * grad              # instantaneous law, weak directions (main)
         if d_A is not None:
             phi[cl_A_cols] = phi[cl_A_cols] + step * d_A            # integral CL, identified directions
         for u, own, d_sol in increments:
@@ -556,9 +572,27 @@ class HybridObserver(PIICLObserver):
             self.c_res = self.c_res + dt * cfg.b_c * (cache.c - self.c_res)
             self.h_res = self.h_res + dt * cfg.b_h * (cache.h - self.h_res)
 
-        if cfg.adapt:
+        if cfg.adapt and not cfg.cold_start:                        # main, unchanged
             phi = self.theta / self.s
             grad = self.s * (Y.T @ e)                               # gradient of the kinetic metric
+            if cfg.leakage > 0.0:                                   # projected onto the weak directions below
+                grad = grad + (cfg.leakage / self.gamma_inst()) * self.leak_mask * (phi - self.phi0)
+            grad[self.frozen] = 0.0
+            if cfg.cl_enabled and cfg.blend:
+                phi = self._blended_update(phi, grad, dt)
+            else:
+                phi = phi - dt * self.gamma_inst() * grad
+                if cfg.cl_enabled:
+                    phi_H, mask = self.stack_estimate()             # Approach D: Newton CL behind a rank gate
+                    if phi_H is not None:
+                        g = dt * cfg.gamma_cl
+                        phi[mask] = (phi[mask] + g * phi_H[mask]) / (1.0 + g)
+            self.theta = phi * self.s
+            self.theta[self.frozen] = 0.0
+            self._project()
+        elif cfg.adapt:                                             # cold-start fix
+            phi = self.theta / self.s
+            grad = self.s * (Y.T @ e)
             if cfg.regressor_norm_nu > 0.0:
                 grad = grad / (1.0 + cfg.regressor_norm_nu * float(np.sum(Y * Y)))
             grad[self.frozen] = 0.0

@@ -81,11 +81,8 @@ def _trace_run(blob: bytes, D: Dict[str, Any], k_learn: int, max_t: float | None
 
 def _trace_s2(after: bool) -> pd.DataFrame:
     data = TRAINING["S2"](0)
-    obs = make_observer("E", data, 0)
+    obs = make_observer("E", data, 0, cold_start=after)     # before: main's E
     assert isinstance(obs, HybridObserver)
-    if not after:
-        obs.config.inst_schedule = "none"
-        obs.config.hold_coupling_in_actuated = False
     obs.reset(np.array([data.meas[0, 0], 0.0, data.meas[0, 1], 0.0]))
     rows: List[Dict[str, Any]] = []
     for k in range(len(data.t)):
@@ -230,8 +227,7 @@ def plot_trajectories() -> None:
                           inertia_leakage=1.0, inertia_margin=0.02, change_detection=False,
                           coupling_from_pendulum=True, learn_gravity_scale=True, calibration=cal)
     assert isinstance(obs_b, HybridObserver)
-    obs_b.config.inst_schedule = "none"
-    obs_b.config.hold_coupling_in_actuated = False
+    obs_b.config.cold_start = False                         # before: main's E
     obs_b.reset(np.array([d4.meas[0, 0], 0.0, d4.meas[0, 1], 0.0]))
     for k in range(len(d4.t)):
         obs_b.update(d4.meas[k], d4.u[k], rof.DT)

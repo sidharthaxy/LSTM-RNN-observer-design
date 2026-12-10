@@ -25,11 +25,22 @@ def _check_structural_invariants(obs: HybridObserver) -> None:
         assert np.allclose(M22, M22[0], atol=1e-12)
 
 
-def test_default_info_ratio_schedule_bounds_and_monotonicity() -> None:
+def test_default_e_is_main() -> None:
+    """The fix is opt-in: the default E has it off and reports the unscheduled gain."""
     data = s1_hanging_two_sine(seed=0)
     obs = make_observer("E", data, seed=0)
     assert isinstance(obs, HybridObserver)
+    assert obs.config.cold_start is False
+    g = obs.effective_gamma_inst()
+    assert g["actuated"] == obs.gamma_inst() and g["row 1 (normalized)"] == obs.gamma_inst()
+
+
+def test_default_info_ratio_schedule_bounds_and_monotonicity() -> None:
+    data = s1_hanging_two_sine(seed=0)
+    obs = make_observer("E", data, seed=0, cold_start=True)
+    assert isinstance(obs, HybridObserver)
     cfg = obs.config
+    assert cfg.cold_start is True
     assert cfg.inst_schedule == "info_ratio"
     assert cfg.gamma_inst_min == 0.0
     assert cfg.inst_schedule_power == 1.0
@@ -53,7 +64,7 @@ def test_default_info_ratio_schedule_bounds_and_monotonicity() -> None:
     assert gmax >= 0.0
 
     # Trace scheduling bounds
-    cfg_tr = HybridObserverConfig(inst_schedule="trace", gamma_inst=20.0, gamma_inst_min=0.5, inst_trace_tau_A=50.0)
+    cfg_tr = HybridObserverConfig(cold_start=True, inst_schedule="trace", gamma_inst=20.0, gamma_inst_min=0.5, inst_trace_tau_A=50.0)
     obs_tr = HybridObserver(cfg_tr)
     assert np.isclose(obs_tr._schedule_gain(0.0, 50.0, 0.5, 20.0), 0.5)
     assert np.isclose(obs_tr._schedule_gain(50.0, 50.0, 0.5, 20.0), 10.25)
@@ -66,6 +77,7 @@ def test_zero_gamma_min_with_inertia_leakage_has_no_division_by_zero() -> None:
         "E", data, seed=0,
         inertia_leakage=1.0,
         coupling_from_pendulum=True,
+        cold_start=True,
     )
     assert isinstance(obs, HybridObserver)
     obs.reset(np.array([data.meas[0, 0], 0.0, data.meas[0, 1], 0.0]))
@@ -92,6 +104,7 @@ def test_cold_start_no_m12_corruption_and_invariants_on_noisy_balancing() -> Non
         change_detection=False,
         coupling_from_pendulum=True,
         learn_gravity_scale=True,
+        cold_start=True,
     )
     assert isinstance(obs, HybridObserver)
     obs.reset(np.array([0.0, 0.0, 0.0, 0.0]))
@@ -116,8 +129,8 @@ def test_cold_start_no_m12_corruption_and_invariants_on_noisy_balancing() -> Non
 
 def test_cyclic_x_shift_invariance_with_cold_start_fix() -> None:
     data = s1_hanging_two_sine(seed=1)
-    obs_a = make_observer("E", data, seed=1, inertia_leakage=0.5, coupling_from_pendulum=True)
-    obs_b = make_observer("E", data, seed=1, inertia_leakage=0.5, coupling_from_pendulum=True)
+    obs_a = make_observer("E", data, seed=1, inertia_leakage=0.5, coupling_from_pendulum=True, cold_start=True)
+    obs_b = make_observer("E", data, seed=1, inertia_leakage=0.5, coupling_from_pendulum=True, cold_start=True)
     assert isinstance(obs_a, HybridObserver) and isinstance(obs_b, HybridObserver)
 
     shift = 0.75

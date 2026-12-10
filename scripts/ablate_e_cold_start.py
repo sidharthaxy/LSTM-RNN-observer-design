@@ -112,6 +112,7 @@ def _init_worker() -> None:
 
 
 def _apply_spec(obs: HybridObserver, spec: CandidateSpec) -> None:
+    obs.config.cold_start = True
     obs.config.inst_schedule = spec.inst_schedule  # type: ignore[assignment]
     obs.config.gamma_inst_min = spec.gamma_inst_min
     obs.config.inst_schedule_power = spec.inst_schedule_power
