@@ -4942,13 +4942,15 @@ runs, online error divided by frozen error, and the drift.
 >   The learned inertia (<i>I</i> + <i>m</i><i>l</i><sup>2</sup> = 0.034 kg m², against the prior's 0.2) and the
 >   gravity scale set in training (30, against 5) together raise the gain of its instantaneous law
 >   about 6×, and with Ω = 0 nothing damps it. Started from its physics prior with an empty memory, as
->   in the swing-up training, E stayed stable on all three recordings tested (run10, run13 and
->   swing-up trial 1). With its training memory kept, it is stable too, but no better.
+>   in the swing-up training, E stays stable on the vendor run, the four run10 runs and swing-up
+>   trial 1, but blows up on run11_largeswing_trial2 too. With its training memory kept, it is stable
+>   on all six runs, but no better.
 >
 > **What it means.** On this rig's data, learning online after deployment does not pay. Keep the
 > frozen E. Online learning does remove the deployed E's steady 2° angle offset. But the offset comes
 > from the rigid-pendulum conversion, and it never reached the rate estimate the controller uses.
-> To learn online anyway, keep E's memory together with its parameters, or restart it from the prior.
+> To learn online anyway, keep E's memory together with its parameters. Restarting it from the prior
+> is not enough: that blows up on the large swings of run11.
 > An optional mitigation (`cold_start`, off by default) is on the unmerged branch
 > `fix/approach-e-cold-start`.
 
