@@ -42,15 +42,21 @@ def test_default_info_ratio_schedule_bounds_and_monotonicity() -> None:
     cfg = obs.config
     assert cfg.cold_start is True
     assert cfg.inst_schedule == "info_ratio"
-    assert cfg.gamma_inst_min == 0.0
+    assert cfg.gamma_inst_min == 5.0
+    assert cfg.inst_warmup == "min"
     assert cfg.inst_schedule_power == 1.0
     assert cfg.hold_coupling_in_actuated is True
 
-    # Empty memory: ratio == 0, effective gain == gamma_min
+    # Empty memory: ratio == 0, effective gain == gamma_min (gravity-scaled like gamma_inst)
     s_map = obs.information_ratios()
     g_map = obs.effective_gamma_inst()
+    g_min = cfg.gamma_inst_min * obs.gamma_inst() / cfg.gamma_inst
     assert s_map["actuated"] == 0.0 and s_map["row 1 (normalized)"] == 0.0
-    assert g_map["actuated"] == 0.0 and g_map["row 1 (normalized)"] == 0.0
+    assert np.isclose(g_map["actuated"], g_min) and np.isclose(g_map["row 1 (normalized)"], g_min)
+    obs.config.inst_warmup = "full"                        # B's law at full gain until the stacks are usable
+    g_full = obs.effective_gamma_inst()
+    assert np.isclose(g_full["actuated"], obs.gamma_inst()) and np.isclose(g_full["row 1 (normalized)"], obs.gamma_inst())
+    obs.config.inst_warmup = "min"
 
     # Schedule monotonicity over s in [0, 1] and trace in [0, inf)
     gmin = cfg.gamma_inst_min
@@ -59,7 +65,7 @@ def test_default_info_ratio_schedule_bounds_and_monotonicity() -> None:
     gains = [obs._schedule_gain(s, 0.0, gmin, g_hi) for s in (0.0, 0.2, 0.5, 0.8, 1.0)]
     assert all(gmin <= g <= g_hi + 1e-12 for g in gains)
     assert gains == sorted(gains)
-    assert np.isclose(gains[0], 0.0)
+    assert np.isclose(gains[0], gmin)
     assert np.isclose(gains[-1], g_hi)
     assert gmax >= 0.0
 
@@ -80,6 +86,7 @@ def test_zero_gamma_min_with_inertia_leakage_has_no_division_by_zero() -> None:
         cold_start=True,
     )
     assert isinstance(obs, HybridObserver)
+    obs.config.gamma_inst_min = 0.0
     obs.reset(np.array([data.meas[0, 0], 0.0, data.meas[0, 1], 0.0]))
     mgl_init = obs.physical_parameters()["mgl"]
     # Step 200 times while memory is empty -> gamma_eff == 0.0, leakage == 1.0
@@ -123,8 +130,10 @@ def test_cold_start_no_m12_corruption_and_invariants_on_noisy_balancing() -> Non
     _check_structural_invariants(obs)
     # Coupling not overwritten by actuated CL while stack_U is unready: pendulum I and mgl stay near initial
     pp_end = obs.physical_parameters()
-    assert abs(pp_end["mgl"] - mgl_init) / max(abs(mgl_init), 1e-9) < 0.05
-    assert abs(pp_end["I+ml^2"] - I_init) / max(abs(I_init), 1e-9) < 0.15
+    # (relative to the parameter's own size, at least its order of magnitude on the rig: mgl ~ 1, I ~ 0.1;
+    # the prior starts mgl at exactly 0, and the minimum gain moves it by ~1e-6)
+    assert abs(pp_end["mgl"] - mgl_init) / max(abs(mgl_init), 1.0) < 0.05
+    assert abs(pp_end["I+ml^2"] - I_init) / max(abs(I_init), 0.1) < 0.15
 
 
 def test_cyclic_x_shift_invariance_with_cold_start_fix() -> None:
@@ -149,3 +158,29 @@ def test_cyclic_x_shift_invariance_with_cold_start_fix() -> None:
     assert np.allclose(ests_b[:, 0] - shift, ests_a[:, 0], atol=1e-8)
     assert np.allclose(ests_b[:, 1:], ests_a[:, 1:], atol=1e-8)
     assert np.allclose(obs_a.theta, obs_b.theta, atol=1e-8)
+
+
+def test_coupling_hold_only_while_unactuated_stack_not_ready() -> None:
+    """The actuated CL holds the shared (coupling) columns only while stack_U is not usable."""
+    data = s1_hanging_two_sine(seed=0)
+    obs = make_observer("E", data, seed=0, coupling_from_pendulum=True, cold_start=True)
+    assert isinstance(obs, HybridObserver)
+    obs.reset(np.array([data.meas[0, 0], 0.0, data.meas[0, 1], 0.0]))
+    seen = {"held": 0, "free": 0}
+    for k in range(12000):
+        obs.update(data.meas[k], data.u[k], 0.001)
+        if obs._A is None:
+            continue
+        cl_moves = obs._U[0] is not None
+        seen["free" if cl_moves else "held"] += 1
+    # both phases occur on S1, and in the held phase the stack_U is not ready
+    assert seen["held"] > 0 and seen["free"] > 0
+    # once stack_U is ready the hold is released: compare one blended step with and without the hold flag
+    phi = obs.theta / obs.s
+    grad = np.zeros_like(phi)
+    obs.config.coupling_from_unactuated = True
+    a = obs._blended_update(phi.copy(), grad.copy(), 0.001)
+    obs.config.hold_coupling_in_actuated = False
+    b = obs._blended_update(phi.copy(), grad.copy(), 0.001)
+    assert obs._U[0] is not None
+    assert np.array_equal(a, b)

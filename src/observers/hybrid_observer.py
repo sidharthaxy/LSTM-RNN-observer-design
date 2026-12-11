@@ -76,16 +76,23 @@ class HybridObserverConfig(PIICLObserverConfig):
     # actuated CL holds the coupling while the unactuated row does not pin it, and the leakage
     # terms act outside the gain (so they still act at zero gain).
     cold_start: bool = False
-    hold_coupling_in_actuated: bool = True   # when coupling_from_unactuated is True and stack_U is not ready,
-                                             # condition actuated CL on the current coupling rather than overwriting it
+    hold_coupling_in_actuated: bool = True   # when coupling_from_unactuated is True, while stack_U is not usable
+                                             # yet, condition actuated CL on the current coupling rather than
+                                             # overwriting it (once stack_U is usable the actuated rows identify the
+                                             # coupling again, as on main, until the coupled update takes over)
 
     # Cold-start gain scheduling on gamma_inst (bounded, non-negative, per-stack; cold_start only)
     inst_schedule: Literal["none", "info_ratio", "trace"] = "info_ratio"
-    gamma_inst_min: float = 0.0             # minimum instantaneous gain (in config units, scaled with gamma_inst)
+    gamma_inst_min: float = 5.0             # minimum instantaneous gain (in config units, scaled with gamma_inst):
+                                            # a quarter of gamma_inst while a stack is not usable. 0 freezes E
+                                            # until 60 windows (S2 start-up twice as slow); 10 or the full gain
+                                            # brings back the rig cold-start divergences
     inst_schedule_power: float = 1.0        # exponent q in s_r^q for info_ratio
     inst_trace_tau_A: float = 10.0          # tau_{Omega,A} for trace scheduling
     inst_trace_tau_U: float = 10.0          # tau_{Omega,U} for trace scheduling
     inst_info_continuous: bool = False      # compute s_r / tr(Omega_r) once len(stack) >= 1 (even before cl_min_windows)
+    inst_warmup: Literal["min", "full"] = "min"   # gain of a stack that is not yet usable: gamma_inst_min, or
+                                                  # the full gamma_inst (B's law until the stack is usable)
     regressor_norm_nu: float = 0.0          # Ioannou-Sun regressor normalization: g / (1 + nu * ||Y||_F^2)
     weak_prior_leakage: float = 0.0         # sigma_w [1/s] on non-cart-inertia weak directions
 
@@ -303,8 +310,9 @@ class HybridObserver(PIICLObserver):
 
         # Actuated row
         active_A = (self._A is not None) or (cfg.inst_info_continuous and self._OmA_raw is not None)
+        warm = gamma_max if cfg.inst_warmup == "full" else gamma_min
         if not active_A:
-            gamma_A = gamma_min
+            gamma_A = warm
         elif cfg.inst_schedule == "info_ratio":
             s_A = self._sA_raw if s_A_override is None else s_A_override
             gamma_A = self._schedule_gain(s_A, 0.0, gamma_min, gamma_max)
@@ -315,7 +323,10 @@ class HybridObserver(PIICLObserver):
         gammas_U: List[float] = []
         for idx_u, (u, cached, om_raw) in enumerate(zip(self.unact, self._U, self._OmU_raw)):
             active_U = (cached is not None) or (cfg.inst_info_continuous and om_raw is not None)
-            if not active_U or phi[u.col_J] <= 0.0:
+            if not active_U:
+                gammas_U.append(warm)
+                continue
+            if phi[u.col_J] <= 0.0:
                 gammas_U.append(gamma_min)
                 continue
             ov = None if s_U_overrides is None else s_U_overrides[idx_u]
@@ -491,8 +502,9 @@ class HybridObserver(PIICLObserver):
             if np.any(leak_w[cA] != 0.0):
                 leak_w[cA] = W_w @ leak_w[cA]
             s_A_ov = 1.0 - float(np.trace(W_w)) / W_w.shape[0]
-            if cfg.cold_start and cfg.coupling_from_unactuated and cfg.hold_coupling_in_actuated and self.unact:
-                pairs = [(int(ia), int(ic)) for u in self.unact for ia, ic in zip(u.shared_in_A, u.cols[u.shared])]
+            held = [u for u, cached in zip(self.unact, self._U) if cached is None]   # stack_U not ready yet
+            if cfg.cold_start and cfg.coupling_from_unactuated and cfg.hold_coupling_in_actuated and held:
+                pairs = [(int(ia), int(ic)) for u in held for ia, ic in zip(u.shared_in_A, u.cols[u.shared])]
                 sh_in_A = np.array([p[0] for p in pairs], dtype=int)
                 sh_cols = np.array([p[1] for p in pairs], dtype=int)
                 notsh = np.setdiff1d(np.arange(cA.size), sh_in_A)
