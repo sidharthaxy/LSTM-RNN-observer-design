@@ -168,7 +168,10 @@ compares it with sample <i>k</i>, a 1 ms lead; the dirty-derivative filters have
 
 Every command below is run from the repository root, inside the virtual environment of
 [Setup](#setup). All simulations are seeded, so each command reproduces the numbers in this
-README. Runtimes were measured on an 8-core laptop.
+README on the environment that produced them. Offline analyses, rig analyses and position tracking
+reproduce to 10<sup>−9</sup> across environments. Closed-loop simulations and online-learning replays
+are sensitive to floating-point differences between Python and NumPy versions, so individual runs can
+differ on another machine; the hardware results are recorded data and are unaffected. Runtimes were measured on an 8-core laptop.
 
 Figures (`figures/`) are stored in the repository. Numerical outputs (`results/`) are not: each
 experiment writes its own CSVs there when it runs.
@@ -3208,8 +3211,10 @@ Young's inequality:
 
 $$\dot V \le -\tfrac{\alpha}{2}\big(\lVert\tilde x_1\rVert^2 + \lVert\nu\rVert^2\big) - \alpha\lVert\eta\rVert^2 - k_r\lVert r\rVert^2 - \beta\gamma_{CL}\thinspace \tilde\phi^TW_s\tilde\phi + \beta\gamma c_g\lVert\tilde\phi\rVert\lVert e\rVert.$$
 
-- **State errors.** They behave as in Approaches A–D: asymptotic convergence if <i>k</i><sub><i>s</i></sub> meets the
-  RISE bound, uniform ultimate boundedness at the tuned <i>k</i><sub><i>s</i></sub> = 0.2.
+- **State errors.** Asymptotic convergence is guaranteed if <i>k</i><sub><i>s</i></sub> ≥ ζ<sub>1</sub> + ζ<sub>2</sub> + ζ<sub>3</sub>/α, not the
+  max bound of §5.5: <i>V</i> uses the unweighted ‖φ̃‖<sup>2</sup> term, which cannot cancel the
+  α<i>e</i><sup><i>T</i></sup><i>N</i><sub>3</sub> term of Lemma 1, so <i>k</i><sub><i>s</i></sub> must dominate it as well. All experiments use
+  <i>k</i><sub><i>s</i></sub> = 0.2, in the uniform ultimate boundedness (UUB) regime.
 - **Identified directions.** The component of φ̃ in the range of <i>W</i><sub><i>s</i></sub> converges, to
   zero for exact windows and to a neighbourhood set by the stack error under noise. This is D's
   result, restricted to the directions the data support.
@@ -4933,12 +4938,19 @@ runs, online error divided by frozen error, and the drift.
 >   derivative's 120).
 > - **Online,** A runs into its weight bound, and B and D get worse. C gains a little on the swing
 >   runs (median 12 %) and nothing while balancing.
-> - **E blows up within 1–7 s** whenever its memory starts empty. With its training memory kept, it
->   is stable but no better.
+> - **E blows up within 1–5 s** when it restarts from its trained parameters with an emptied memory.
+>   The learned inertia (<i>I</i> + <i>m</i><i>l</i><sup>2</sup> = 0.034 kg m², against the prior's 0.2) and the
+>   gravity scale set in training (30, against 5) together raise the gain of its instantaneous law
+>   about 6×, and with Ω = 0 nothing damps it. Started from its physics prior with an empty memory, as
+>   in the swing-up training, E stayed stable on all three recordings tested (run10, run13 and
+>   swing-up trial 1). With its training memory kept, it is stable too, but no better.
 >
 > **What it means.** On this rig's data, learning online after deployment does not pay. Keep the
 > frozen E. Online learning does remove the deployed E's steady 2° angle offset. But the offset comes
 > from the rigid-pendulum conversion, and it never reached the rate estimate the controller uses.
+> To learn online anyway, keep E's memory together with its parameters, or restart it from the prior.
+> An optional mitigation (`cold_start`, off by default) is on the unmerged branch
+> `fix/approach-e-cold-start`.
 
 #### 12.6.5 Verdict and limits
 
