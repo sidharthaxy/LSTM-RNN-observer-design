@@ -3410,6 +3410,9 @@ no warm-up or hold:
   θ̇ RMSE +2–5 % on run10 from the prior.
 - **Gain:** while E learns the swing-ups from scratch, its θ̇ error up to the catch drops from
   1.35–1.38 to 0.23–0.24 rad/s.
+- **Frozen at the catch:** the original E's model is poor (held-out 0.5 s θ NMSE 0.87–0.92, 0 of 12
+  balanced after the taps), while the inertia-normalised E's is the most robust tested (17 of 24
+  balanced at 11 N/V, 10 of 12 after the taps; `results/swingup_training_catch/`).
 
 ---
 

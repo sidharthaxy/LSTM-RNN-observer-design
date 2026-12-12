@@ -1,0 +1,249 @@
+Swing-up training: OFFLINE REPLAYS of rig recordings and SIMULATIONS, not live runs.
+
+1. DATA QUALITY
+recording                                                   run17_swingup_fail1 run17_swingup_trial1 run17_swingup_trial2 run17_swingup_trial3 run18_swingup_nudge
+duration [s]                                                                 25                   60                   60                   60                  60
+dt min [ms]                                                                   1                    1                    1                    1                   1
+dt max [ms]                                                                   1                    1                    1                    1                   1
+NaN                                                                           0                    0                    0                    0                   0
+largest angle step [counts]                                                   4                    4                    4                    4                   4
+angle on the encoder grid                                                  True                 True                 True                 True                True
+largest cart step [counts]                                                   15                   10                   13                   13                  12
+cart min [m]                                                            -0.4005                 -0.2                 -0.2               -0.172             -0.2013
+cart max [m]                                                            0.04867               0.1021                0.119               0.1015              0.1758
+raw angle min [rad]                                                      -1.052               0.2546              -0.1411              -0.1503               0.273
+raw angle max [rad]                                                       5.933                6.421                6.032                6.001               6.455
+command min [V]                                                          -5.906               -3.062               -5.076               -5.147              -3.179
+command max [V]                                                           2.789                4.956                4.043                3.949               5.005
+samples beyond +-2.5 V                                                      160                  174                  228                  233                 268
+caught                                                                     True                 True                 True                 True                True
+catch time [s]                                                            24.45                27.39                 24.9                24.71               25.59
+raw angle at the catch [rad]                                             0.1994                6.084               0.1994               0.1994               6.084
+caught on the side                                                            0                 2 pi                    0                    0                2 pi
+angle rate at the catch [rad/s]                                         -0.2374                0.911               -1.362               -1.198               0.894
+closest approach on earlier swings (to catch - 0.5 s) [rad]              0.3497               0.2546               0.2516               0.2823               0.273
+first swing beyond 90 deg from hanging [s]                                10.49                 10.5                9.929                9.896               9.909
+held to the end                                                           False                 True                 True                 True                True
+in the zone for [s]                                                       0.251                32.61                 35.1                35.29               34.41
+max |wrapped angle| in the zone [rad]                                    0.1994               0.1994               0.1994               0.1994              0.1994
+command peak at the catch [V]                                             5.906                4.956                5.076                5.147               5.005
+left the zone at [s]                                                       24.7                  NaN                  NaN                  NaN                 NaN
+end: cart at [m]                                                        -0.4005                  NaN                  NaN                  NaN                 NaN
+end: wrapped angle [rad]                                                 -1.052                  NaN                  NaN                  NaN                 NaN
+hold fit Kp_th                                                               25                   25                   25                   25                  25
+hold fit Ki_th                                                              0.2                  0.2                  0.2                  0.2                 0.2
+hold fit Kd_th                                                              1.5                  1.5                  1.5                  1.5                 1.5
+hold fit Kp_x                                                                 7                    7                    7                    7                   7
+hold fit Ki_x                                                               0.5                  0.5                  0.5                  0.5                 0.5
+hold fit Kd_x                                                                 4                    4                    4                    4                   4
+hold fit offset [V]                                                   3.395e-07           -3.614e-08            7.837e-10           -2.719e-10          -5.621e-09
+hold fit residual [mV]                                                2.051e-05             0.000281            6.804e-06            7.541e-06            0.000278
+PendStabPD gains residual [mV]                                            402.6                68.01                77.17                72.09               86.52
+hold: angle wobble std, catch + 5 s on [mrad]                               NaN                5.165                4.895                4.986               17.29
+hold: cart std [mm]                                                         NaN                16.75                16.53                16.58               37.93
+hold: command chatter >10 Hz [mV]                                           NaN                141.4                141.3                136.1                 130
+tap 1 onset [s]                                                             NaN                  NaN                  NaN                  NaN               32.51
+tap 1 rate step [rad/s]                                                     NaN                  NaN                  NaN                  NaN             -0.5234
+tap 1: peak |angle| [mrad]                                                  NaN                  NaN                  NaN                  NaN               73.63
+tap 1: peak cart [m]                                                        NaN                  NaN                  NaN                  NaN              0.1012
+tap 1: peak |command| [V]                                                   NaN                  NaN                  NaN                  NaN               1.409
+tap 2 onset [s]                                                             NaN                  NaN                  NaN                  NaN               46.23
+tap 2 rate step [rad/s]                                                     NaN                  NaN                  NaN                  NaN               1.559
+tap 2: peak |angle| [mrad]                                                  NaN                  NaN                  NaN                  NaN               171.8
+tap 2: peak cart [m]                                                        NaN                  NaN                  NaN                  NaN              0.1758
+tap 2: peak |command| [V]                                                   NaN                  NaN                  NaN                  NaN               3.098
+
+2. TRAINING (whole recording, learning from t = 0, empty memory at the start), medians over seeds
+                           bounded  drift from start (rel.)  bound ratio at end  gate open (share of time)  gate first open [s]  memory windows at end  while learning: th_dot RMSE, whole (3 s to end) [mrad/s]  frozen after training: th_dot RMSE, whole (3 s to end) [mrad/s]  while learning: th_dot RMSE, swing-up (3 s to catch) [mrad/s]  while learning: th_dot RMSE, hold (catch + 3 s to end) [mrad/s]  frozen after training: th_dot RMSE, swing-up (3 s to catch) [mrad/s]  frozen after training: th_dot RMSE, hold (catch + 3 s to end) [mrad/s]
+trained on           model                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     
+run17_swingup_fail1  E         1/1                    1.552              0.7567                      0.759                6.099                    300                                                       NaN                                                              NaN                                                           1358                                                              NaN                                                                 979.1                                                                     NaN
+run17_swingup_trial1 E         1/1                    1.628               0.795                      0.895                6.399                    300                                                       NaN                                                              NaN                                                           1354                                                            36.96                                                                  1070                                                                   36.96
+run17_swingup_trial2 E         1/1                    1.531              0.7467                     0.9083                5.599                    300                                                       NaN                                                              NaN                                                           1379                                                               36                                                                  1128                                                                      36
+run17_swingup_trial3 E         1/1                    1.511              0.7382                        0.9                6.099                    300                                                       NaN                                                              NaN                                                           1372                                                            37.71                                                                  1126                                                                   37.71
+run18_swingup_nudge  E         1/1                    1.542              0.7533                        0.9                6.099                    300                                                       NaN                                                              NaN                                                           1371                                                            170.7                                                                  1083                                                                   170.7
+two-tone             E         1/1                    1.444              0.6621                          0                  NaN                    300                                                     61.45                                                            17.19                                                            NaN                                                              NaN                                                                   NaN                                                                     NaN
+
+   D and E: coupling and its identification
+trained on                               two-tone run17_swingup_fail1 run17_swingup_trial1 run17_swingup_trial2 run17_swingup_trial3 run18_swingup_nudge
+model                                           E                   E                    E                    E                    E                   E
+m11 const                                   2.618               1.192                1.224                1.228                1.279               1.219
+m11 cos                                 -0.002297               0.751               0.9395               0.9927                1.018              0.9276
+m11 sin                                  0.001974             0.03741              0.04952              0.03743              0.03847             0.06873
+m12 const                                -0.05127              0.0267              0.03209               0.0372              0.03824             0.03353
+m12 cos                                   0.05438             0.05894              0.05757              0.06054              0.06209             0.05981
+m12 sin                                -0.0004134          -0.0006145            -0.002528           -0.0007579           -0.0002282           -0.003248
+m22 const                                 0.03392             0.02381              0.02376              0.02434              0.02442             0.02412
+m22 cos                                         0                   0                    0                    0                    0                   0
+m22 sin                                         0                   0                    0                    0                    0                   0
+gravity cos (mgl)                           1.016              0.4246               0.4149               0.4258               0.4269              0.4221
+gravity sin                            -0.0002254           -0.002321           -0.0008161            -0.001543           -8.029e-05          -0.0006283
+m12 at upright, learned                  0.003108             0.08564              0.08967              0.09775               0.1003             0.09334
+m12 at hanging, learned                   -0.1056            -0.03224             -0.02548             -0.02334             -0.02386            -0.02628
+ml, rigid form (-m12 at hanging)           0.1056             0.03224              0.02548              0.02334              0.02386             0.02628
+ml from gravity (mgl / g)                  0.1035             0.04328              0.04229               0.0434              0.04352             0.04303
+stack information along m12 at upright  0.0004692               354.1                336.2                326.4                354.4               344.9
+E's CL weight along m12 at upright        0.04482                   1                    1                    1                    1                   1
+stack information along m12 at hanging      39.53                2682                 2377                 2651                 2760                2628
+E's CL weight along m12 at hanging         0.9997                   1                    1                    1                    1                   1
+gate threshold lambda_bar                  0.0001              0.0001               0.0001               0.0001               0.0001              0.0001
+
+   E identified directions: two-tone: 7 of 10; run17_swingup_fail1: 8 of 10; run17_swingup_trial1: 8 of 10; run17_swingup_trial2: 8 of 10; run17_swingup_trial3: 8 of 10; run18_swingup_nudge: 8 of 10
+
+3. HELD-OUT PREDICTION (4 held-out runs of 6 Nov), median over runs and seeds
+                             one-step NMSE x_ddot  one-step NMSE theta_ddot  0.5 s NMSE x  0.5 s NMSE theta
+model  trained on                                                                                          
+E      run17_swingup_fail1                  38.16                      9.19        0.2848            0.8703
+       run17_swingup_trial1                 98.65                     12.71        0.3514            0.8944
+       run17_swingup_trial2                 146.2                     14.44        0.4702            0.9157
+       run17_swingup_trial3                 115.6                     13.13          0.45            0.9205
+       run18_swingup_nudge                  95.48                      13.1        0.4249            0.9086
+       two-tone                            0.3296                    0.1332      0.001602          0.008117
+E-phys run17_swingup_fail1                  38.62                      9.18        0.3138            0.8521
+       run17_swingup_trial1                   101                     12.81        0.4063            0.8723
+       run17_swingup_trial2                 150.6                     14.64        0.5492            0.8876
+       run17_swingup_trial3                 118.8                      13.3        0.5228            0.8903
+       run18_swingup_nudge                  97.93                     13.21        0.4927            0.8834
+       two-tone                            0.3305                    0.1337      0.001668          0.008273
+
+4. CLOSED LOOP (simulation, vendor PendStabPD, run16's catch, 60 s): balanced / runs
+side                                      as recorded                                                                mirrored                                                         
+motor [N/V]                                      8.0                                 11.0                                8.0                                 11.0                     
+mode                                   from the catch switched in at +10 s from the catch switched in at +10 s from the catch switched in at +10 s from the catch switched in at +10 s
+model  kind                                                                                                                                                                           
+E      trained on run17_swingup_fail1             1/1                  1/1            1/1                  1/1            1/1                  1/1            1/1                  1/1
+       trained on run17_swingup_trial1            1/1                  1/1            1/1                  1/1            1/1                  1/1            1/1                  1/1
+       trained on run17_swingup_trial2            0/1                  0/1            1/1                  1/1            0/1                  0/1            1/1                  1/1
+       trained on run17_swingup_trial3            0/1                  0/1            1/1                  1/1            0/1                  0/1            1/1                  1/1
+       trained on run18_swingup_nudge             1/1                  1/1            1/1                  1/1            1/1                  1/1            1/1                  1/1
+       trained on two-tone                        0/1                  0/1            0/1                  0/1            0/1                  0/1            0/1                  0/1
+E-phys trained on run17_swingup_fail1             1/1                  1/1            1/1                  1/1            1/1                  1/1            1/1                  1/1
+       trained on run17_swingup_trial1            1/1                  1/1            0/1                  1/1            1/1                  1/1            1/1                  0/1
+       trained on run17_swingup_trial2            1/1                  1/1            0/1                  0/1            1/1                  1/1            0/1                  0/1
+       trained on run17_swingup_trial3            1/1                  1/1            0/1                  0/1            1/1                  1/1            0/1                  0/1
+       trained on run18_swingup_nudge             1/1                  1/1            1/1                  1/1            1/1                  1/1            1/1                  1/1
+       trained on two-tone                        1/1                  1/1            0/1                  1/1            1/1                  1/1            0/1                  1/1
+
+   failures: reason counts
+kind                             model   reason                            
+trained on run17_swingup_trial1  E-phys  cart reached the 0.3 m safety stop    2
+trained on run17_swingup_trial2  E       cart reached the 0.3 m safety stop    2
+                                         pendulum fell (beyond 0.6 rad)        2
+                                 E-phys  cart reached the 0.3 m safety stop    4
+trained on run17_swingup_trial3  E       cart reached the 0.3 m safety stop    4
+                                 E-phys  cart reached the 0.3 m safety stop    4
+trained on two-tone              E       cart reached the 0.3 m safety stop    6
+                                         pendulum fell (beyond 0.6 rad)        2
+                                 E-phys  cart reached the 0.3 m safety stop    2
+
+   balanced cases, medians
+                                                                                     angle wobble std, last 30 s [mrad]  cart std, last 30 s [mm]  controller command chatter >10 Hz, last 30 s [mV]  controller command peak |u|, before the 2.5 V clip [V]  observer rate error RMS, last 30 s [mrad/s]
+kind                            model  side        motor [N/V] mode                                                                                                                                                                                                                                      
+trained on run17_swingup_fail1  E      as recorded 8.0         from the catch                                      70.3                     27.67                                               26.3                                                   2.844                                        388.1
+                                                               switched in at +10 s                               70.26                     27.65                                              26.32                                                   4.854                                        388.7
+                                                   11.0        from the catch                                     79.32                     28.82                                              27.93                                                   2.844                                        405.4
+                                                               switched in at +10 s                               79.22                     28.78                                              27.82                                                   4.854                                        405.3
+                                       mirrored    8.0         from the catch                                     71.71                     28.26                                               25.9                                                   2.987                                        397.2
+                                                               switched in at +10 s                               71.72                     28.28                                              25.88                                                   4.854                                        397.3
+                                                   11.0        from the catch                                     77.66                      28.2                                              29.52                                                   2.987                                        398.2
+                                                               switched in at +10 s                               77.61                     28.18                                              29.54                                                   4.854                                        398.6
+                                E-phys as recorded 8.0         from the catch                                     91.15                     36.37                                              25.96                                                   2.626                                        501.9
+                                                               switched in at +10 s                                  91                     36.31                                              25.95                                                   4.854                                        500.9
+                                                   11.0        from the catch                                     226.1                     91.57                                              47.86                                                   6.696                                        830.3
+                                                               switched in at +10 s                               225.9                     91.52                                              47.84                                                   6.423                                        828.4
+                                       mirrored    8.0         from the catch                                     89.54                     35.68                                              26.35                                                   2.928                                        490.9
+                                                               switched in at +10 s                               89.54                     35.68                                              26.37                                                   4.854                                        491.8
+                                                   11.0        from the catch                                     228.3                     92.65                                              46.87                                                   6.591                                        817.8
+                                                               switched in at +10 s                                 228                     92.52                                              46.83                                                    6.48                                          819
+trained on run17_swingup_trial1 E      as recorded 8.0         from the catch                                     107.1                     42.74                                              27.86                                                   2.875                                        577.5
+                                                               switched in at +10 s                                 107                     42.71                                              27.81                                                   4.854                                        577.1
+                                                   11.0        from the catch                                     97.75                     35.37                                              30.67                                                   2.875                                        472.4
+                                                               switched in at +10 s                               97.81                     35.39                                              30.85                                                   4.854                                        471.7
+                                       mirrored    8.0         from the catch                                     106.3                     42.31                                              27.77                                                       3                                        568.8
+                                                               switched in at +10 s                               106.4                     42.35                                               27.9                                                   4.854                                        570.6
+                                                   11.0        from the catch                                     97.84                     35.39                                              30.76                                                       3                                        471.5
+                                                               switched in at +10 s                               97.68                     35.33                                              30.82                                                   4.854                                        471.3
+                                E-phys as recorded 8.0         from the catch                                       147                     59.74                                              28.79                                                   2.675                                        782.2
+                                                               switched in at +10 s                                 147                     59.71                                              28.88                                                   4.854                                          782
+                                                   11.0        switched in at +10 s                               266.8                     124.2                                              58.59                                                   9.758                                        850.4
+                                       mirrored    8.0         from the catch                                       153                     62.22                                              29.43                                                   2.949                                        794.3
+                                                               switched in at +10 s                               153.2                     62.29                                              29.43                                                   4.854                                        794.9
+                                                   11.0        from the catch                                     279.2                       135                                              56.33                                                   9.856                                          831
+trained on run17_swingup_trial2 E      as recorded 11.0        from the catch                                     93.52                     34.21                                              31.89                                                   2.913                                        479.5
+                                                               switched in at +10 s                               93.46                     34.18                                              31.95                                                   4.854                                        479.9
+                                       mirrored    11.0        from the catch                                     92.67                     33.89                                              32.33                                                    3.03                                        475.4
+                                                               switched in at +10 s                               92.72                      33.9                                              32.31                                                   4.854                                          476
+                                E-phys as recorded 8.0         from the catch                                     148.4                     60.37                                              29.79                                                   2.723                                        788.7
+                                                               switched in at +10 s                               148.6                     60.45                                              29.71                                                   4.854                                        788.9
+                                       mirrored    8.0         from the catch                                     154.9                     63.04                                              30.35                                                    2.95                                        796.9
+                                                               switched in at +10 s                               154.9                     63.06                                               30.2                                                   4.854                                        796.7
+trained on run17_swingup_trial3 E      as recorded 11.0        from the catch                                     92.37                     33.76                                              31.54                                                   2.947                                        472.2
+                                                               switched in at +10 s                               92.34                     33.74                                              31.56                                                   4.854                                        471.8
+                                       mirrored    11.0        from the catch                                      91.1                     33.27                                               32.4                                                   3.023                                        467.1
+                                                               switched in at +10 s                               91.15                     33.28                                              32.43                                                   4.854                                        466.5
+                                E-phys as recorded 8.0         from the catch                                     151.9                     61.61                                              29.69                                                   2.973                                        777.2
+                                                               switched in at +10 s                               151.8                     61.59                                              29.74                                                   4.854                                        778.3
+                                       mirrored    8.0         from the catch                                     155.5                     63.11                                              29.76                                                   3.094                                        773.4
+                                                               switched in at +10 s                               155.3                     63.04                                              29.68                                                   4.854                                        774.5
+trained on run18_swingup_nudge  E      as recorded 8.0         from the catch                                     98.06                     39.32                                              27.95                                                   2.902                                        544.3
+                                                               switched in at +10 s                               98.01                      39.3                                              27.88                                                   4.854                                        543.8
+                                                   11.0        from the catch                                     90.54                     32.96                                              31.18                                                   2.902                                        456.3
+                                                               switched in at +10 s                               90.57                     32.96                                              31.23                                                   4.854                                        456.4
+                                       mirrored    8.0         from the catch                                     99.49                     39.84                                              27.61                                                   3.018                                        550.4
+                                                               switched in at +10 s                               99.42                     39.81                                              27.68                                                   4.854                                        550.1
+                                                   11.0        from the catch                                      90.3                     32.86                                              30.76                                                   3.018                                        454.6
+                                                               switched in at +10 s                               90.24                     32.83                                              30.59                                                   4.854                                        454.4
+                                E-phys as recorded 8.0         from the catch                                       122                     49.43                                              27.82                                                   2.607                                          670
+                                                               switched in at +10 s                               121.9                     49.38                                              27.82                                                   4.854                                          671
+                                                   11.0        from the catch                                     251.1                       112                                              59.04                                                   9.094                                        866.6
+                                                               switched in at +10 s                               246.6                     106.1                                              60.45                                                   8.433                                        861.9
+                                       mirrored    8.0         from the catch                                       126                     50.99                                              28.02                                                   2.968                                        686.8
+                                                               switched in at +10 s                                 126                        51                                              28.05                                                   4.854                                        686.9
+                                                   11.0        from the catch                                     253.1                     112.7                                              57.48                                                   8.918                                          848
+                                                               switched in at +10 s                               252.5                     111.8                                              57.71                                                   8.715                                        846.6
+trained on two-tone             E-phys as recorded 8.0         from the catch                                     2.945                     9.456                                              17.28                                                   2.574                                        18.17
+                                                               switched in at +10 s                               2.968                      9.81                                              16.69                                                   4.854                                        18.22
+                                                   11.0        switched in at +10 s                               6.033                     2.223                                              19.96                                                   4.854                                        60.25
+                                       mirrored    8.0         from the catch                                     2.384                     7.662                                              21.43                                                   2.698                                        13.53
+                                                               switched in at +10 s                               2.548                     7.379                                              23.62                                                   4.854                                         13.2
+                                                   11.0        switched in at +10 s                               2.562                     3.012                                              20.74                                                   4.854                                        19.69
+
+5a. TAPS, SHADOW: frozen models replayed on run18, angle-rate error (aligned), medians over seeds
+                                                 quiet hold (catch + 3 s to tap 1 - 1 s) [mrad/s]  tap 1: RMS 0-3 s [mrad/s]  tap 1: peak [mrad/s]  tap 2: RMS 0-3 s [mrad/s]  tap 2: peak [mrad/s]
+model                      trained on                                                                                                                                                              
+E                          run17_swingup_fail1                                              36.28                      110.5                 473.5                      534.5                  1777
+                           run17_swingup_trial1                                             33.39                      104.8                 443.6                      480.7                  1659
+                           run17_swingup_trial2                                             33.93                      108.7                 451.2                      530.3                  1815
+                           run17_swingup_trial3                                             33.41                      107.7                 449.5                      525.9                  1798
+                           run18_swingup_nudge                                              34.17                      107.9                   447                        524                  1800
+                           two-tone                                                         41.45                      208.1                   890                      615.7                  2142
+E-phys                     run17_swingup_fail1                                              56.72                      161.2                 841.3                        645                  2418
+                           run17_swingup_trial1                                             64.44                        169                 925.2                      649.4                  2591
+                           run17_swingup_trial2                                              68.8                      175.5                 986.4                        668                  2718
+                           run17_swingup_trial3                                             62.48                      165.7                 901.8                      634.6                  2558
+                           run18_swingup_nudge                                              65.62                      175.5                 962.9                        680                  2679
+                           two-tone                                                         40.64                      68.85                 397.7                      235.4                  1083
+vendor filtered derivative -                                                                111.9                      89.74                 268.2                      119.6                 518.4
+
+5b. TAPS, CLOSED LOOP (simulation, 8 N/V, switched in at +10 s, kicks at +20 s and +34 s): balanced / runs
+side                                   as recorded mirrored
+model  kind                                                
+E      trained on run17_swingup_fail1          0/1      0/1
+       trained on run17_swingup_trial1         0/1      0/1
+       trained on run17_swingup_trial2         0/1      0/1
+       trained on run17_swingup_trial3         0/1      0/1
+       trained on run18_swingup_nudge          0/1      0/1
+       trained on two-tone                     0/1      0/1
+E-phys trained on run17_swingup_fail1          0/1      0/1
+       trained on run17_swingup_trial1         0/1      0/1
+       trained on run17_swingup_trial2         0/1      0/1
+       trained on run17_swingup_trial3         0/1      0/1
+       trained on run18_swingup_nudge          0/1      0/1
+       trained on two-tone                     1/1      1/1
+vendor vendor                                  1/1      NaN
+
+                                        tap 1: peak |angle| [mrad]  tap 1: peak |x| [m]  tap 1: back within 15 mrad after [s]  tap 2: peak |angle| [mrad]  tap 2: peak |x| [m]  tap 2: back within 15 mrad after [s]
+kind                model  side                                                                                                                                                                                     
+trained on two-tone E-phys as recorded                        92.2              0.07828                                 0.854                         317               0.2765                                 2.251
+                           mirrored                          92.47              0.07924                                  1.07                       315.5               0.2799                                 2.269
+vendor              vendor as recorded                       50.98              0.06831                                  1.09                       188.9                0.189                                 2.665
+
