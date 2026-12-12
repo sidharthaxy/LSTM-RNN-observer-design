@@ -44,7 +44,7 @@ the change detector.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Tuple, cast
+from typing import Dict, List, Literal, Tuple, cast
 import numpy as np
 
 from src.adaptation.jacobian_engine import (
@@ -69,6 +69,26 @@ class HybridObserverConfig(PIICLObserverConfig):
                                              # actuated rows (default: the coupling from the actuated rows)
     coupling_min_information: float | None = None   # switch to it once the unactuated stack's information along
                                                     # the coupling reaches this (None: lambda_damp)
+    # Normalization of the instantaneous law's step (off by default: the law as published). The law moves
+    # the physical parameters at theta_dot = -gamma_inst s^2 (Y^T e), and its loop gain on the estimate is
+    # gamma_inst M_hat^{-1} Y S^2 Y^T: it grows with the gravity scale (s^2 on the potential block, divided
+    # by the scale only once in gamma_inst) and with 1 / the learned inertia. Two parts, separately:
+    #   "scale":   the step on each physical parameter no longer depends on the current gravity scale
+    #              (the one at gain_norm_ref_scale is kept; identical while the scale is at it);
+    #   "inertia": the error is weighted by M_0^{-1} M_hat (M_0 = diag(inertia_init), the prior's inertia),
+    #              which makes the loop gain similar to gamma_inst Y S^2 Y^T M_0^{-1}, whatever M_hat is
+    #              (identical at the prior);
+    #   "both":    the two together.
+    # Recommended: "inertia". Over the evaluation of experiments/run_e_gain_norm.py it removes every divergence
+    # of E restarted with an emptied memory (24 of 24 with trained parameters, 2 of 12 from the prior), with
+    # no warm-up or hold, and learns the swing-ups far better; it costs about 7 % on simulation S2's start-up
+    # and 2-5 % from the prior on run10. "scale" is not recommended: after the gravity scale moves 5 -> 30 it
+    # also makes the non-gravity steps 6x larger than the original law takes (which divides them by the scale),
+    # and it degrades the free swings, the swing-ups and the closed loops, alone and with "inertia".
+    # Not tried yet: a gravity-only "scale" that removes only the extra step on the potential block and keeps
+    # the original 1/scale on the other parameters. The default stays "none" (E bit-identical to main).
+    gain_norm: Literal["none", "scale", "inertia", "both"] = "none"
+    gain_norm_ref_scale: float = 5.0  # gravity scale at which "scale" leaves the step unchanged (the default's)
 
     # Optional residual: Approach B's dissipative friction LSTM (no measurable effect in simulation)
     residual: bool = False
@@ -135,6 +155,8 @@ class HybridObserver(PIICLObserver):
         self.res_law = LyapunovAdaptationLaw(self.res_layout, cfg.gamma_res_gates, cfg.gamma_res_out, cfg.w_bar_res)
         self.v_scale = np.ones(n) if cfg.velocity_scale is None else np.asarray(cfg.velocity_scale, dtype=np.float64)
         self.d0 = np.asarray(cfg.inertia_init, dtype=np.float64)
+        if cfg.gain_norm not in ("none", "scale", "inertia", "both"):
+            raise ValueError(f"gain_norm must be 'none', 'scale', 'inertia' or 'both', not {cfg.gain_norm!r}")
         rng = np.random.default_rng(cfg.seed)
         self.theta_res0 = np.zeros(self.res_layout.n_params)
         self.theta_res0[: self.res_layout.n_gate_params] = rng.normal(0.0, cfg.residual_gate_scale, self.res_layout.n_gate_params)
@@ -145,6 +167,27 @@ class HybridObserver(PIICLObserver):
     def gamma_inst(self) -> float:
         """Instantaneous gain, kept in step with the gravity units (it acts on the scaled parameters)."""
         return self.config.gamma_inst * self.config.gravity_scale / self.gravity_scale_now
+
+    def _gain_norm_gradient(self, Y: np.ndarray, M: np.ndarray, e: np.ndarray) -> np.ndarray:
+        """
+        s * (Y^T e) with the `gain_norm` normalization (the gradient the instantaneous law steps along at
+        rate gamma_inst()). "inertia": e -> M_0^{-1} M_hat e, so the loop gain gamma_inst M_hat^{-1} Y S^2 Y^T
+        M_0^{-1} M_hat is similar to gamma_inst Y S^2 Y^T M_0^{-1}, independent of the learned inertia (the
+        law becomes Phi'^T G e with the metric G = M_hat M_0^{-1} M_hat, symmetric positive definite, in
+        place of the kinetic metric M_hat; identical at the prior, M_hat = M_0). "scale": per parameter, a factor (g / g_ref) (s_ref / s)^2 with g the
+        current gravity scale, s_ref the scale vector at g_ref: then gamma_inst() s^2 * factor =
+        gamma_inst * gravity_scale / g_ref * s_ref^2, the same physical step at every gravity scale.
+        """
+        cfg = self.config
+        if cfg.gain_norm in ("inertia", "both"):
+            e = (M @ e) / self.d0                               # M_0^{-1} M_hat e, M_0 = diag(inertia_init)
+        grad = self.s * (Y.T @ e)
+        if cfg.gain_norm in ("scale", "both"):
+            g, g_ref = float(self.gravity_scale_now), float(cfg.gain_norm_ref_scale)
+            f = np.full(self.p, g / g_ref)
+            f[self.model.layout.block_slice("G")] = g_ref / g   # (g / g_ref) (g_ref / g)^2 on the potential block
+            grad = grad * f
+        return grad
 
     # ------------------------------------------------------------------ structure
     def _frozen_mask(self) -> np.ndarray:
@@ -405,7 +448,10 @@ class HybridObserver(PIICLObserver):
 
         if cfg.adapt:
             phi = self.theta / self.s
-            grad = self.s * (Y.T @ e)                               # gradient of the kinetic metric
+            if cfg.gain_norm == "none":
+                grad = self.s * (Y.T @ e)                           # gradient of the kinetic metric
+            else:
+                grad = self._gain_norm_gradient(Y, M, e)
             if cfg.leakage > 0.0:                                   # projected onto the weak directions below
                 grad = grad + (cfg.leakage / self.gamma_inst()) * self.leak_mask * (phi - self.phi0)
             grad[self.frozen] = 0.0
