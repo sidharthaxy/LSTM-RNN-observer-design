@@ -4941,8 +4941,8 @@ runs, online error divided by frozen error, and the drift.
 > - **E blows up within 1–5 s** when it restarts from its trained parameters with an emptied memory.
 >   The learned inertia (<i>I</i> + <i>m</i><i>l</i><sup>2</sup> = 0.034 kg m², against the prior's 0.2) and the
 >   gravity scale set in training (30, against 5) each raise the loop gain of its instantaneous law
->   about 6×, together about 40×, and with Ω = 0 nothing damps it; dividing that gain by 6 is enough
->   to keep it bounded. Started from its physics prior with an empty memory, as
+>   about 6×, together about 40×, and with Ω = 0 nothing damps it; on run10, dividing that gain by 6 is
+>   enough to keep it bounded. Started from its physics prior with an empty memory, as
 >   in the swing-up training, E stays stable on the vendor run, the four run10 runs and swing-up
 >   trial 1, but blows up on run11_largeswing_trial2 too. With its training memory kept, it is stable
 >   on all six runs, but no better.
