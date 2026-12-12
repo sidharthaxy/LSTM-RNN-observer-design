@@ -1,0 +1,61 @@
+variant,model,start,run,mode,learning from [s],diverged at [s],th_dot RMSE [mrad/s],x_dot RMSE [mm/s],window
+cold_start,E,trained,run13_vendor_asis,online,3.932,,78.76143019500367,14.20628492862056,balancing 6-29.8 s
+cold_start,E,trained,run13_vendor_asis,online +3 s,6.932,,46.71267685957336,14.704974077439232,balancing 6-29.8 s
+cold_start,E,trained,run13_vendor_asis,"online, memory kept",3.932,,54.01220413644613,11.001461675162373,balancing 6-29.8 s
+cold_start,E,trained,run13_vendor_asis,frozen,,,44.187806701843186,11.06582968828868,balancing 6-29.8 s
+cold_start,E-phys,trained,run13_vendor_asis,online,3.932,,30.841659736046857,13.702344100483895,balancing 6-29.8 s
+cold_start,E-phys,trained,run13_vendor_asis,online +3 s,6.932,,75.77507916191485,17.161071141656148,balancing 6-29.8 s
+cold_start,E-phys,trained,run13_vendor_asis,"online, memory kept",3.932,,53.87584985818936,11.024483519874567,balancing 6-29.8 s
+cold_start,E-phys,trained,run13_vendor_asis,frozen,,,43.10805734973194,12.39694053265885,balancing 6-29.8 s
+cold_start,E,prior,run13_vendor_asis,online,3.932,,46.21834755356013,16.415617960451684,balancing 6-29.8 s
+cold_start,E,prior,run13_vendor_asis,online +3 s,6.932,,45.44960412401189,17.121719257775258,balancing 6-29.8 s
+cold_start,E,trained,run10_damp_k02_dirty_v2,online,2.098,,30.29871040636472,2.011821770961967,from release + 1 s
+cold_start,E,trained,run10_damp_k02_dirty_v2,online +3 s,5.098,,29.419572839491288,1.9998564739904883,from release + 1 s
+cold_start,E,trained,run10_damp_k02_dirty_v2,"online, memory kept",2.098,,29.283191241780553,2.160116518694526,from release + 1 s
+cold_start,E,trained,run10_damp_k02_dirty_v2,frozen,,,29.59423295185674,2.231449842778671,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k02_dirty_v2,online,2.098,,27.061796200585658,1.9615592023957438,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k02_dirty_v2,online +3 s,5.098,,29.046786493370313,2.010902432576142,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k02_dirty_v2,"online, memory kept",2.098,,29.358979600048162,2.1594100547176693,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k02_dirty_v2,frozen,,,29.569303152269693,2.237433970562576,from release + 1 s
+cold_start,E,prior,run10_damp_k02_dirty_v2,online,2.098,,124.2964568804494,9.624896476288713,from release + 1 s
+cold_start,E,prior,run10_damp_k02_dirty_v2,online +3 s,5.098,,152.00473075328807,9.980932632310406,from release + 1 s
+cold_start,E,trained,run10_damp_k02_obs_v2,online,2.139,,38.00713620348847,2.375049984664813,from release + 1 s
+cold_start,E,trained,run10_damp_k02_obs_v2,online +3 s,5.139,,36.00355196445138,2.555418471604491,from release + 1 s
+cold_start,E,trained,run10_damp_k02_obs_v2,"online, memory kept",2.139,,36.86227618826651,2.330470970566133,from release + 1 s
+cold_start,E,trained,run10_damp_k02_obs_v2,frozen,,,36.29634526956171,2.400136560863444,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k02_obs_v2,online,2.139,,34.84491809835466,2.244983293130653,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k02_obs_v2,online +3 s,5.139,,35.991360645798515,2.55801960498094,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k02_obs_v2,"online, memory kept",2.139,,36.8266006302561,2.3410354152960395,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k02_obs_v2,frozen,,,36.23260875710701,2.4085008893694098,from release + 1 s
+cold_start,E,prior,run10_damp_k02_obs_v2,online,2.139,,117.35492064860891,9.652693109613717,from release + 1 s
+cold_start,E,prior,run10_damp_k02_obs_v2,online +3 s,5.139,,145.37596889260186,10.447117626454434,from release + 1 s
+cold_start,E,trained,run10_damp_k04_dirty_v2,online,3.363,,22.472546467018496,2.6476308922427743,from release + 1 s
+cold_start,E,trained,run10_damp_k04_dirty_v2,online +3 s,6.363,,38.25665227588512,2.8644033969786578,from release + 1 s
+cold_start,E,trained,run10_damp_k04_dirty_v2,"online, memory kept",3.363,,32.563071089062305,2.4705250818764073,from release + 1 s
+cold_start,E,trained,run10_damp_k04_dirty_v2,frozen,,,32.76035390438461,2.7261773364328556,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k04_dirty_v2,online,3.363,,22.470390429247416,2.6316214759617527,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k04_dirty_v2,online +3 s,6.363,,38.21088060644987,2.860687636956107,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k04_dirty_v2,"online, memory kept",3.363,,32.568477678148525,2.484999735666305,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k04_dirty_v2,frozen,,,32.786095153429045,2.723979226641271,from release + 1 s
+cold_start,E,prior,run10_damp_k04_dirty_v2,online,3.363,,80.73956829454839,10.16111288640332,from release + 1 s
+cold_start,E,prior,run10_damp_k04_dirty_v2,online +3 s,6.363,,94.29282153852093,10.305942058086526,from release + 1 s
+cold_start,E,trained,run10_damp_k04_obs_v2,online,2.938,,39.98284799778008,3.421574907682682,from release + 1 s
+cold_start,E,trained,run10_damp_k04_obs_v2,online +3 s,5.938,,43.62120862300448,3.0142572952270066,from release + 1 s
+cold_start,E,trained,run10_damp_k04_obs_v2,"online, memory kept",2.938,,45.36527503921825,6.025165400402858,from release + 1 s
+cold_start,E,trained,run10_damp_k04_obs_v2,frozen,,,42.36885486515959,5.566587734623057,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k04_obs_v2,online,2.938,,47.13151776514195,3.3600978585120034,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k04_obs_v2,online +3 s,5.938,,43.563249565200486,3.045491980138426,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k04_obs_v2,"online, memory kept",2.938,,45.4065522868596,6.012093315168307,from release + 1 s
+cold_start,E-phys,trained,run10_damp_k04_obs_v2,frozen,,,42.28455576085796,5.583055045093543,from release + 1 s
+cold_start,E,prior,run10_damp_k04_obs_v2,online,2.938,,95.75045951580687,11.835218478175083,from release + 1 s
+cold_start,E,prior,run10_damp_k04_obs_v2,online +3 s,5.938,,107.63982676856871,13.345187431027934,from release + 1 s
+cold_start,E,trained,run11_largeswing_trial2,online,3.744,,173.63645557991285,17.170604208972883,from release + 1 s
+cold_start,E,trained,run11_largeswing_trial2,online +3 s,6.744,,216.6540636601445,17.802293881066515,from release + 1 s
+cold_start,E,trained,run11_largeswing_trial2,"online, memory kept",3.744,,41.84600646138156,5.54672941674931,from release + 1 s
+cold_start,E,trained,run11_largeswing_trial2,frozen,,,38.61095619812926,12.366589879632366,from release + 1 s
+cold_start,E-phys,trained,run11_largeswing_trial2,online,3.744,,135.65626257489606,12.257549566849269,from release + 1 s
+cold_start,E-phys,trained,run11_largeswing_trial2,online +3 s,6.744,,211.45375210966998,13.515879842834906,from release + 1 s
+cold_start,E-phys,trained,run11_largeswing_trial2,"online, memory kept",3.744,,41.72923981012851,5.403922393307308,from release + 1 s
+cold_start,E-phys,trained,run11_largeswing_trial2,frozen,,,31.05374339704764,5.148002535086487,from release + 1 s
+cold_start,E,prior,run11_largeswing_trial2,online,3.744,4.591,inf,inf,from release + 1 s
+cold_start,E,prior,run11_largeswing_trial2,online +3 s,6.744,,558.8365624420226,51.557734122122795,from release + 1 s

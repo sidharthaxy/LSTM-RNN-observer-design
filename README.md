@@ -114,6 +114,7 @@ history (§14.3).
   - [10.6 Validation](#106-validation)
   - [10.7 What E does not do better](#107-what-e-does-not-do-better)
   - [10.8 Configuration](#108-configuration)
+  - [10.9 Normalizing the instantaneous law (gain_norm)](#109-normalizing-the-instantaneous-law-gain_norm)
 
 **Comparing them**
 
@@ -3386,6 +3387,30 @@ unchanged.
 With `blend=False` and `freeze_own_inertia=False` the observer reproduces Approach D exactly
 (`test_no_blend_no_freeze_reduces_to_approach_d`).
 
+### 10.9 Normalizing the instantaneous law (gain_norm)
+
+The instantaneous law's loop gain on the estimate is γ<i>M̂</i><sup>−1</sup><i>Y</i><i>S</i><sup>2</sup><i>Y</i><sup><i>T</i></sup>.
+It grows with 1/(learned inertia) and with the gravity scale, about 40× for the rig-trained E, which is
+why E diverges when it restarts from trained parameters with an emptied memory (§12.6.4). The option
+`gain_norm` (default `"none"`: the law as above, used for every result in this README) changes that:
+
+- **`"inertia"`:** weights the error by <i>M</i><sub>0</sub><sup>−1</sup><i>M̂</i> (<i>M</i><sub>0</sub> the prior's inertia), so the loop gain no
+  longer depends on the learned inertia. It is identical at the prior.
+- **`"scale"`, `"both"`:** also make the physical step independent of the gravity scale. Not recommended:
+  after the scale moves from 5 to 30 they also enlarge the steps on the other parameters 6×, and they
+  degrade the free swings, the swing-ups and the closed loops.
+
+**`gain_norm="inertia"` is the recommended setting for any online learning.** Measured with
+`experiments/run_e_gain_norm.py` (results in `results/e_gain_norm/`, where it is variant `b`), it needs
+no warm-up or hold:
+
+- **Divergences:** 24 → 0 of 24 when E restarts from trained parameters with an emptied memory, and
+  2 → 0 of 12 from the prior (run11). None with the training memory kept, as before.
+- **Costs:** simulation S2's start-up θ̇ RMSE +7 % (0.105 → 0.113 rad/s; its <i>ẋ</i> start-up +16–41 %), and
+  θ̇ RMSE +2–5 % on run10 from the prior.
+- **Gain:** while E learns the swing-ups from scratch, its θ̇ error up to the catch drops from
+  1.35–1.38 to 0.23–0.24 rad/s.
+
 ---
 
 ## 11. Shared benchmark: all approaches side by side
@@ -4951,7 +4976,8 @@ runs, online error divided by frozen error, and the drift.
 > frozen E. Online learning does remove the deployed E's steady 2° angle offset. But the offset comes
 > from the rigid-pendulum conversion, and it never reached the rate estimate the controller uses.
 > To learn online anyway, keep E's memory together with its parameters. Restarting it from the prior
-> is not enough: that blows up on the large swings of run11.
+> is not enough: that blows up on the large swings of run11. Better, set `gain_norm="inertia"` (§10.9),
+> which removes these divergences.
 > An optional mitigation (`cold_start`, off by default) is on the unmerged branch
 > `fix/approach-e-cold-start`.
 
