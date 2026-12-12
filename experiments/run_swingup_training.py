@@ -31,6 +31,9 @@ the loop): run17_swingup_trial1-3 (swung up from a still hang by the controller,
    of the angle rate) at +20 s and +34 s; recovered or fell.
 
 Usage:   python experiments/run_swingup_training.py [--seeds 5] [--workers 8] [--summary-only]
+         [--models E] [--freeze-at-catch E] [--out results/swingup_training_catch]
+         --freeze-at-catch: those models stop learning at the catch (first sample within ZONE of upright), so
+         their frozen model is the one learned up to it, not over the hold too (the two-tone run has no catch).
 Outputs: results/swingup_training/{quality.csv, training.csv, heldout.csv, closed_loop.csv, taps_shadow.csv,
          taps_closed_loop.csv, summary.txt}
 """
@@ -299,8 +302,9 @@ def tap_shadow(est: np.ndarray, S: Dict[str, Any], tp: List[Dict[str, float]]) -
     return out
 
 
-def train_job(args: Tuple[str, str, int]) -> Dict[str, Any]:
-    model, source, seed = args
+def train_job(args: Tuple[Any, ...]) -> Dict[str, Any]:
+    model, source, seed = args[:3]
+    freeze_at_catch = bool(args[3]) if len(args) > 3 else False
     t0 = time.time()
     S = load_source(source)
     meas, u, ref, t = S["meas"], S["u"], S["ref"], S["t"]
@@ -310,10 +314,14 @@ def train_job(args: Tuple[str, str, int]) -> Dict[str, Any]:
     theta0 = obs.theta.copy()
     est = np.full((N, 4), np.nan)
     gate_t, gate_open = [], []
-    diverged, paused = None, False
+    diverged, paused, frozen_at = None, False, None
+    k_freeze = S["k_catch"] if freeze_at_catch else None
     for k in range(N):
+        if k_freeze is not None and k == k_freeze:
+            set_learning(obs, False)
+            frozen_at = float(t[k])
         p = any(a <= t[k] < b for a, b in S["pauses"])
-        if p != paused:
+        if p != paused and frozen_at is None:
             set_learning(obs, not p)
             if not p:
                 restart_stream(obs)
@@ -330,6 +338,8 @@ def train_job(args: Tuple[str, str, int]) -> Dict[str, Any]:
                 gate_open.append(bool(g["open"]))
     row: Dict[str, Any] = {"model": model, "trained on": source, "seed": seed, "bounded": diverged is None,
                            "diverged at [s]": diverged, "learning paused [s]": "; ".join(f"{a:.2f}-{b:.2f}" for a, b in S["pauses"])}
+    if freeze_at_catch:
+        row["frozen at the catch [s]"] = frozen_at
     row["drift from start (rel.)"] = float(np.linalg.norm(obs.theta - theta0) / max(float(np.linalg.norm(theta0)), 1e-12))
     row["bound ratio at end"] = bound_ratio(obs)
     if gate_t:
@@ -445,11 +455,17 @@ def summary(q: pd.DataFrame | None, tr: pd.DataFrame | None, ho: pd.DataFrame | 
 
 # ---------------------------------------------------------------------- main
 def main() -> None:
+    global OUT
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1))
     ap.add_argument("--summary-only", action="store_true")
+    ap.add_argument("--models", nargs="+", default=list(MODELS), choices=MODELS)
+    ap.add_argument("--freeze-at-catch", nargs="*", default=[], choices=MODELS, metavar="MODEL",
+                    help="models that stop learning at the catch")
+    ap.add_argument("--out", type=Path, default=OUT, help="results folder")
     a = ap.parse_args()
+    OUT = a.out if a.out.is_absolute() else ROOT / a.out
     OUT.mkdir(parents=True, exist_ok=True)
     pd.set_option("display.width", 250)
     pd.set_option("display.max_columns", 80)
@@ -458,7 +474,8 @@ def main() -> None:
     if not a.summary_only:
         pd.DataFrame([quality(n) for n in recs]).to_csv(OUT / "quality.csv", index=False)
         sources = ["two-tone"] + recs
-        jobs = [(m, s, seed) for s in sources for m in MODELS for seed in (range(a.seeds) if m in SEEDED else [0])]
+        jobs = [(m, s, seed, m in a.freeze_at_catch) for s in sources for m in a.models
+                for seed in (range(a.seeds) if m in SEEDED else [0])]
         t0 = time.time()
         with ProcessPoolExecutor(a.workers) as ex:
             res = list(ex.map(train_job, jobs))
